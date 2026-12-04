@@ -1,0 +1,76 @@
+---
+title: Users and groups
+section: Users and groups
+learn: groupadd with a GID, useradd with groups, a UID and a shell, passwords
+lab: clean
+---
+# Users and groups
+
+The exam's user tasks are short and exact: a group with this GID, a user
+in these groups, one who may not log in. Read each task twice.
+
+## A group with a set GID
+Make the group `sysadmins`, with GID `2000`.
+
+```check
+[ "$(getent group sysadmins | cut -d: -f3)" = 2000 ]
+```
+
+```solution
+groupadd -g 2000 sysadmins
+```
+
+## Users in it
+Make the users `natasha` and `harry`, each with `sysadmins` as a secondary group.
+
+> `useradd -G GROUP` sets secondary groups; `-g` would set the primary one.
+> `usermod -aG` adds a group to a user who exists (without `-a` it
+> replaces their groups). `id USER` shows them.
+
+```check
+for u in natasha harry; do id -nG "$u" | tr ' ' '\n' | grep -qx sysadmins || exit 1; done
+```
+
+```solution
+useradd -G sysadmins natasha
+useradd -G sysadmins harry
+```
+
+## One who may not log in
+Make the user `sarah`, with no interactive shell (`/sbin/nologin`), and not in `sysadmins`.
+
+```check
+case "$(getent passwd sarah | cut -d: -f7)" in /sbin/nologin|/usr/sbin/nologin) ;; *) exit 1 ;; esac
+! id -nG sarah | tr ' ' '\n' | grep -qx sysadmins
+```
+
+```solution
+useradd -s /sbin/nologin sarah
+```
+
+## A set UID
+Make the user `alex` with UID `3456`.
+
+```check
+[ "$(id -u alex)" = 3456 ]
+```
+
+```solution
+useradd -u 3456 alex
+```
+
+## Passwords
+Give `natasha`, `harry`, `sarah` and `alex` each a password (any).
+
+> `passwd USER` asks; `echo 'USER:PASSWORD' | chpasswd` does not. In
+> /etc/shadow a set password starts with `$`; `!` or `!!` means none.
+
+```check
+for u in natasha harry sarah alex; do
+    awk -F: -v u="$u" '$1 == u { ok = ($2 ~ /^\$/) } END { exit !ok }' /etc/shadow || exit 1
+done
+```
+
+```solution
+for u in natasha harry sarah alex; do echo "$u:Practice-2026" | chpasswd; done
+```

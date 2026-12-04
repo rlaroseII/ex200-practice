@@ -1,0 +1,13 @@
+#!/bin/sh
+# Brings the lab up, writes lab/ssh_config for cnotes, and keeps a "clean"
+# snapshot of each machine (what lessons that start clean go back to).
+set -e
+cd "$(dirname "$0")"
+vagrant up --provider=libvirt
+vagrant ssh-config > ssh_config.new
+mv ssh_config.new ssh_config
+for m in server infra; do
+    vagrant snapshot save -f "$m" clean
+done
+echo
+echo "The lab is up. In the course's folder: cnotes course ."

@@ -1,0 +1,84 @@
+---
+title: A partition, a file system, a mount
+section: Local storage
+learn: a GPT label, parted, mkfs.xfs, a mount by UUID in fstab
+lab: clean
+---
+# A partition, a file system, a mount
+
+Server's spare disks are `/dev/vdb`, `/dev/vdc` and `/dev/vdd`. Never
+touch `/dev/vda`: the system is on it. `lsblk` first, always.
+
+## A GPT label
+Give `/dev/vdb` a GPT partition table.
+
+> `parted /dev/vdb mklabel gpt` (or `gdisk`, or `fdisk` with `g`).
+
+```check
+[ "$(blkid -o value -s PTTYPE /dev/vdb)" = gpt ]
+```
+
+```solution
+parted -s /dev/vdb mklabel gpt
+```
+
+## A 512 MiB partition
+Make one partition on `/dev/vdb`, 512 MiB (500 to 525 MiB counts), so `/dev/vdb1`.
+
+> `parted /dev/vdb mkpart data xfs 1MiB 513MiB`; `udevadm settle` if the
+> device is slow to show. `lsblk` shows sizes.
+
+```check
+[ -b /dev/vdb1 ] && s=$(lsblk -bdno SIZE /dev/vdb1) && [ "$s" -ge 524288000 ] && [ "$s" -le 550502400 ]
+```
+
+```solution
+parted -s /dev/vdb mkpart data xfs 1MiB 513MiB
+udevadm settle
+```
+
+## An XFS file system
+Make an XFS file system on `/dev/vdb1`.
+
+```check
+[ "$(blkid -o value -s TYPE /dev/vdb1)" = xfs ]
+```
+
+```solution
+mkfs.xfs -f /dev/vdb1
+```
+
+## Mounted for good, by UUID
+Mount it at `/mnt/data`, from an `/etc/fstab` line that names it by UUID, and mount it now.
+
+> `blkid /dev/vdb1` shows the UUID. After editing fstab:
+> `systemctl daemon-reload`, then `mount -a` (an error there is an error
+> at boot).
+
+```check
+u=$(blkid -o value -s UUID /dev/vdb1) && [ -n "$u" ] &&
+grep -Eq "^[[:space:]]*UUID=\"?$u\"?[[:space:]]+/mnt/data/?[[:space:]]+xfs[[:space:]]" /etc/fstab &&
+findmnt -rno SOURCE /mnt/data | grep -qx /dev/vdb1
+```
+
+```solution
+mkdir -p /mnt/data
+echo "UUID=$(blkid -o value -s UUID /dev/vdb1) /mnt/data xfs defaults 0 0" >> /etc/fstab
+systemctl daemon-reload
+mount /mnt/data
+```
+
+## Still there after a reboot
+Reboot server (`systemctl reboot`). When it is back, `/mnt/data` should be mounted by itself.
+
+> If server does not come back, the console shows why: an fstab line
+> that cannot mount stops the boot in emergency mode. `virsh console`
+> on this computer reaches it.
+
+```check rebooted
+findmnt -rno SOURCE /mnt/data | grep -qx /dev/vdb1
+```
+
+```solution
+systemctl reboot
+```

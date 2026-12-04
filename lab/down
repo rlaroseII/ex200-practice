@@ -1,0 +1,5 @@
+#!/bin/sh
+# Removes the lab's machines and their disks (lab/up makes them again).
+cd "$(dirname "$0")" || exit 1
+vagrant destroy -f
+rm -f ssh_config

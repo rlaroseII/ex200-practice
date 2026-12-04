@@ -1,0 +1,42 @@
+# The EX200 practice lab: two machines on a network of their own.
+#   server  192.168.150.10  where the lessons' work is done; three spare disks
+#           (vdb, vdc, vdd) and a second network card left unconfigured
+#   infra   192.168.150.20  what server uses: NFS exports, a time source
+# The image is AlmaLinux 10 unless EX200_BOX names another (a RHEL 10 box
+# made with image-builder's vagrant-libvirt type, say).
+BOX = ENV.fetch("EX200_BOX", "almalinux/10")
+
+Vagrant.configure("2") do |config|
+  config.vm.box = BOX
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  config.vm.define "infra" do |m|
+    m.vm.hostname = "infra.lab.example"
+    m.vm.network :private_network, ip: "192.168.150.20",
+      libvirt__network_name: "ex200-lab", libvirt__dhcp_enabled: false,
+      libvirt__forward_mode: "none"
+    m.vm.provider :libvirt do |v|
+      v.memory = 1024
+      v.cpus = 1
+    end
+    m.vm.provision "shell", path: "provision-infra.sh"
+  end
+
+  config.vm.define "server", primary: true do |m|
+    m.vm.hostname = "server.lab.example"
+    m.vm.network :private_network, ip: "192.168.150.10",
+      libvirt__network_name: "ex200-lab", libvirt__dhcp_enabled: false,
+      libvirt__forward_mode: "none"
+    m.vm.network :private_network, ip: "192.168.151.10", auto_config: false,
+      libvirt__network_name: "ex200-nic2", libvirt__dhcp_enabled: false,
+      libvirt__forward_mode: "none"
+    m.vm.provider :libvirt do |v|
+      v.memory = 2048
+      v.cpus = 2
+      v.storage :file, size: "2G"     # vdb
+      v.storage :file, size: "2G"     # vdc
+      v.storage :file, size: "1G"     # vdd
+    end
+    m.vm.provision "shell", path: "provision-server.sh"
+  end
+end

@@ -1,0 +1,8 @@
+#!/bin/sh
+# cnotes runs this before a lesson that starts clean: server back to the
+# snapshot the lesson names (lab: in its frontmatter).
+cd "$(dirname "$0")" || exit 1
+case "$1" in
+    ''|*[!A-Za-z0-9._-]*) echo "reset: '$1' is not a snapshot's name" >&2; exit 2 ;;
+esac
+exec vagrant snapshot restore --no-provision server "$1"

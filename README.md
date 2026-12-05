@@ -34,11 +34,11 @@ name before `lab/up`.
 
 | Machine | Address | What it is for |
 |---|---|---|
-| server | 192.168.150.10 | where you work: spare disks vdb (2 GiB), vdc (2 GiB), vdd (1 GiB); a second network card, unconfigured |
+| server | 192.168.150.10 | where you work: spare disks vdb (2 GiB), vdc (2 GiB), vdd (1 GiB); a second network card, unconfigured; SELinux enforcing and firewalld running, as on the exam |
 | infra | 192.168.150.20 | what server uses: NFS exports (/exports/shared, /exports/home), a time source |
 
 Lessons that start clean put server back to its `clean` snapshot first.
-Some then set server up (a volume to grow, a service broken on purpose).
+Some then set server up: a volume to grow, a web server SELinux refuses, SELinux left permissive. Checks that matter from outside (is the page reachable through the firewall?) run on infra.
 
 ## What it covers so far
 
@@ -53,7 +53,7 @@ Some then set server up (a volume to grow, a service broken on purpose).
 | 7. Deploy and maintain | | to write (at, cron, timers, chrony, bootloader) |
 | 8. Basic networking | | to write (nmcli on the second card, IPv6, hostname) |
 | 9. Users and groups | 05 Users and groups, 06 Password aging, 07 Privileged access | done |
-| 10. Security | | to write (firewalld, SELinux, SSH keys, umask) |
+| 10. Security | 11 The firewall, 12 SELinux modes, 13 File contexts, 14 A service on another port, 15 Booleans, 16 SSH keys and umask | done |
 | Mock exams | | to write: timed, every group, one reboot |
 
 ## Is every lesson right?
@@ -63,9 +63,10 @@ solution, and checks that the step's check then passes (and warns when a
 check passes before its solution: a check that checks nothing). Run it
 after changing a lesson; `--lesson N` for one.
 
-Lessons 02, 05, 06 and 07 have been verified against a stand-in machine.
-Lessons 01, 03, 04, 08, 09 and 10 need the real lab (RHEL paths, spare
-disks, reboots): run `--verify` on it before trusting them.
+Lessons 02, 05, 06 and 07 have been verified against a stand-in machine,
+and lesson 16's key and umask steps by hand. The rest need the real lab
+(RHEL paths, spare disks, SELinux, firewalld, reboots): run `--verify` on
+it before trusting them.
 
 ## Writing a lesson
 

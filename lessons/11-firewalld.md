@@ -1,0 +1,70 @@
+---
+title: The firewall
+section: Security
+learn: firewall-cmd, services and ports, runtime and permanent, zones
+lab: clean
+---
+# The firewall
+
+firewalld keeps two sets of rules: the runtime ones, in force now, and the
+permanent ones, loaded at boot. A rule in only one of them is half a rule.
+
+> `firewall-cmd --list-all` shows the default zone's runtime rules,
+> `--permanent --list-all` the saved ones. `--runtime-to-permanent`
+> saves what is in force now; `--reload` throws away runtime changes
+> that were not saved.
+
+## Is it on?
+Check that firewalld is running and starts at boot: `systemctl status firewalld`, `firewall-cmd --state`, `firewall-cmd --get-default-zone`. Then `Enter`.
+
+## A service, now and for good
+Allow the `http` service in the default zone, now and permanently.
+
+> `firewall-cmd --add-service=http` (now), then the same with
+> `--permanent` (at boot). Or `--permanent` first, then `--reload`.
+> `firewall-cmd --get-services` lists the names it knows.
+
+```check
+firewall-cmd -q --query-service=http && firewall-cmd -q --permanent --query-service=http
+```
+
+```solution
+firewall-cmd -q --permanent --add-service=http
+firewall-cmd -q --reload
+```
+
+## A port
+Allow TCP port `8443` in the default zone, now and permanently.
+
+```check
+firewall-cmd -q --query-port=8443/tcp && firewall-cmd -q --permanent --query-port=8443/tcp
+```
+
+```solution
+firewall-cmd -q --permanent --add-port=8443/tcp
+firewall-cmd -q --reload
+```
+
+## One that should not be there
+Make sure the `cockpit` service is not allowed in the default zone, now or at boot (remove it if it is).
+
+```check
+! firewall-cmd -q --query-service=cockpit && ! firewall-cmd -q --permanent --query-service=cockpit
+```
+
+```solution
+firewall-cmd -q --permanent --remove-service=cockpit || true
+firewall-cmd -q --reload
+```
+
+## After a reboot
+Reboot server. http and 8443/tcp should still be allowed, and firewalld running.
+
+```check rebooted
+systemctl is-active -q firewalld && systemctl is-enabled -q firewalld &&
+firewall-cmd -q --query-service=http && firewall-cmd -q --query-port=8443/tcp
+```
+
+```solution
+systemctl reboot
+```

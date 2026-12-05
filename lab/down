@@ -1,5 +1,36 @@
-#!/bin/sh
-# Removes the lab's machines and their disks (lab/up makes them again).
-cd "$(dirname "$0")" || exit 1
-vagrant destroy -f
-rm -f ssh_config
+#!/usr/bin/env bash
+# lab/down: removes the lab's machines and their disks. lab/up makes them
+# again (from the downloaded image, which is kept).
+#   sh lab/down          the machines and their disks
+#   sh lab/down --all    also the networks, the storage pool, the image
+set -euo pipefail
+LAB_DIR=$(cd "$(dirname "$0")" && pwd)
+POOL=ex200
+POOL_DIR=${EX200_POOL_DIR:-/var/lib/libvirt/images/ex200}
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/ex200-practice"
+v() { sudo virsh -q -c qemu:///system "$@"; }
+
+all=0
+case "${1:-}" in --all) all=1 ;; "") ;; *) echo "usage: lab/down [--all]" >&2; exit 2 ;; esac
+
+for m in server infra; do
+    if v dominfo "$m" >/dev/null 2>&1; then
+        echo "removing $m"
+        v destroy "$m" >/dev/null 2>&1 || true
+        v undefine "$m" --nvram >/dev/null 2>&1 || v undefine "$m" >/dev/null
+    fi
+done
+sudo rm -f "$POOL_DIR"/server*.qcow2 "$POOL_DIR"/infra*.qcow2
+rm -f "$LAB_DIR/ssh_config"
+if [ "$all" -eq 1 ]; then
+    for n in ex200-lab ex200-nic2; do
+        v net-destroy "$n" >/dev/null 2>&1 || true
+        v net-undefine "$n" >/dev/null 2>&1 || true
+    done
+    v pool-destroy "$POOL" >/dev/null 2>&1 || true
+    v pool-undefine "$POOL" >/dev/null 2>&1 || true
+    sudo rm -rf "$POOL_DIR"
+    rm -rf "$CACHE" "$LAB_DIR/.state"
+    echo "removed the networks, the storage pool and the image too"
+fi
+echo "done"

@@ -1,5 +1,6 @@
 #!/bin/sh
-# infra: NFS exports for the autofs and NFS lessons, and a time source.
+# infra (lab/up runs it once, as root): NFS exports for the autofs and NFS
+# lessons, and a time source for server.
 set -e
 grep -q 'server.lab.example' /etc/hosts ||
     printf '192.168.150.10 server.lab.example server\n192.168.150.20 infra.lab.example infra\n' >> /etc/hosts

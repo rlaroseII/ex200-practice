@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# lab/console MACHINE: its console (the screen it would have), for when ssh
+# cannot reach it: a boot stopped by a bad fstab line, a lost root
+# password. Ctrl-] leaves. Logins: root / redhat, student / student.
+set -euo pipefail
+m=${1:-server}
+case "$m" in server|infra) ;; *) echo "usage: lab/console server|infra" >&2; exit 2 ;; esac
+if virsh -q -c qemu:///system list >/dev/null 2>&1; then
+    exec virsh -c qemu:///system console "$m"
+fi
+exec sudo virsh -c qemu:///system console "$m"

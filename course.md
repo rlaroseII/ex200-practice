@@ -4,7 +4,7 @@ title: EX200 practice
 hosts: [server, infra]
 ssh_config: lab/ssh_config
 check_shell: sudo -n bash -s
-reset: sh lab/reset
+reset: lab/reset
 ---
 # EX200 practice
 
@@ -19,13 +19,17 @@ which tasks it gives.
 
 ## Before the first lesson
 
-1. On this computer (Fedora or RHEL, with KVM): `sudo dnf install vagrant
-   libvirt vagrant-libvirt`, and add yourself to the libvirt group.
-2. In this course's folder: `sh lab/up`. It starts both machines, writes
-   `lab/ssh_config`, and keeps a clean snapshot of each. The first time
-   takes a while (it downloads the image).
-3. `cnotes course .` (it asks once more, because `lab/up` wrote the
+1. On this computer (Fedora or RHEL, x86_64, with virtualization turned on,
+   4 GB of memory and 10 GB of disk to spare), in this course's folder:
+   `lab/up`. It installs KVM and libvirt if they are missing, downloads
+   AlmaLinux 10, and makes both machines, here, on this computer. The first
+   time takes 10 to 15 minutes.
+2. `cnotes course .` (it asks once more, because `lab/up` wrote the
    ssh_config it shows you).
+
+The machines keep running after you leave cnotes; `lab/up` starts them
+again after this computer restarts. `lab/console server` is server's own
+screen, for when ssh cannot reach it.
 
 ## How a lesson goes
 

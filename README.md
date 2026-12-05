@@ -12,33 +12,63 @@ exam's published objectives, which say what the exam may cover.
 
 ## Start
 
-On a Fedora or RHEL computer with KVM:
+Everything runs on one computer: the two machines are virtual machines on
+it, made by one script. You need Fedora or RHEL (x86_64) with
+virtualization turned on in the firmware, about 4 GB of memory and 10 GB of
+disk to spare, and sudo.
 
 ```sh
-sudo dnf install vagrant libvirt vagrant-libvirt
-sudo usermod -aG libvirt "$USER"        # then log in again
 git clone https://github.com/rlaroseII/ex200-practice
 cd ex200-practice
-sh lab/up                               # both machines, a clean snapshot of each
+lab/up                  # 10-15 minutes the first time
 cnotes course .
 ```
 
-`lab/up` uses the AlmaLinux 10 image. To practise on RHEL 10 itself, build
-a box with image-builder (`image-builder build --distro rhel-10.0
-vagrant-libvirt`), add it with `vagrant box add`, and set `EX200_BOX` to its
-name before `lab/up`.
+`lab/up` does all of it:
 
-`sh lab/down` removes the machines.
+1. checks the computer (CPU virtualization, memory, disk, that
+   192.168.150.0/24 is free);
+2. installs KVM, libvirt and virt-install if they are missing, and adds you
+   to the libvirt group;
+3. makes two libvirt networks (`ex200-lab`, NAT, with fixed addresses; and
+   `ex200-nic2`, with none, for the networking lessons) and a storage pool
+   in /var/lib/libvirt/images/ex200;
+4. downloads AlmaLinux 10's cloud image (about 500 MB, once) and checks it
+   against AlmaLinux's published sha256;
+5. makes both machines with cloud-init, sets them up (`lab/provision-*.sh`),
+   and keeps a clean copy of each system disk.
+
+Run it again any time: it starts the machines if they are stopped, and
+`lab/up --rebuild` makes them from scratch.
+
+| Script | What it does |
+|---|---|
+| `lab/up` | build, or start what is built |
+| `lab/reset clean [server infra]` | a machine back to clean, in about a minute (cnotes runs it before lessons that start clean) |
+| `lab/console server` | the machine's console, for when ssh cannot reach it (Ctrl-] leaves) |
+| `lab/down` | remove the machines (`--all`: the networks, pool and image too) |
+
+To practise on RHEL 10 itself: download the RHEL 10 KVM guest image from
+Red Hat (a free developer account), then
+`EX200_IMAGE_URL=file:///path/to/rhel-10.qcow2 EX200_IMAGE_SHA256=<its sha256> lab/up --rebuild`.
+Not tested yet: a RHEL image needs registering (`subscription-manager`)
+before the set-up's `dnf install` works, and lab/up does not do that.
 
 ## The lab
 
 | Machine | Address | What it is for |
 |---|---|---|
-| server | 192.168.150.10 | where you work: spare disks vdb (2 GiB), vdc (2 GiB), vdd (1 GiB); a second network card, unconfigured; SELinux enforcing and firewalld running, as on the exam |
-| infra | 192.168.150.20 | what server uses: NFS exports (/exports/shared, /exports/home), a time source |
+| server | 192.168.150.10 | where you work: 2 GiB, a 20 GiB system disk, spare disks vdb (2 GiB), vdc (2 GiB), vdd (1 GiB); a second network card, unconfigured; SELinux enforcing and firewalld running, as on the exam |
+| infra | 192.168.150.20 | what server uses: NFS exports (/exports/shared, /exports/home), a time source; 1 GiB |
 
-Lessons that start clean put server back to its `clean` snapshot first.
-Some then set server up: a volume to grow, a web server SELinux refuses, SELinux left permissive. Checks that matter from outside (is the page reachable through the firewall?) run on infra.
+Logins: `student` / `student` (sudo without a password), `root` / `redhat`.
+Both machines are reachable only from this computer. `ssh -F lab/ssh_config
+server` reaches server from the course's folder.
+
+Lessons that start clean put server back to its clean copy first. Some then
+set server up: a volume to grow, a web server SELinux refuses, SELinux left
+permissive. Checks that matter from outside (is the page reachable through
+the firewall?) run on infra.
 
 ## What it covers so far
 

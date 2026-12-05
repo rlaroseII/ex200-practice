@@ -72,8 +72,8 @@ mount /mnt/data
 Reboot server (`systemctl reboot`). When it is back, `/mnt/data` should be mounted by itself.
 
 > If server does not come back, the console shows why: an fstab line
-> that cannot mount stops the boot in emergency mode. `virsh console`
-> on this computer reaches it.
+> that cannot mount stops the boot in emergency mode. `lab/console
+> server` on this computer reaches it (root's password: redhat).
 
 ```check rebooted
 findmnt -rno SOURCE /mnt/data | grep -qx /dev/vdb1

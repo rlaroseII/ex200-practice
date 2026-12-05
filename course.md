@@ -33,8 +33,10 @@ screen, for when ssh cannot reach it.
 
 ## How a lesson goes
 
-- The box at the bottom says what to do. `$` opens a shell on the lesson's
-  machine beside the notes; `sudo -i` there, as on the exam.
+- You work on server, not on this computer. The box at the bottom says
+  what to do; `$` opens a shell on the lesson's machine beside the notes
+  (its prompt says `student@server`), and `sudo -i` there, as on the exam.
+  From a terminal of your own: `lab/ssh server` in this folder.
 - Each step is checked every few seconds. Do it, and the box moves on.
 - Lessons that start from a clean machine say so; cnotes puts the machine
   back first.

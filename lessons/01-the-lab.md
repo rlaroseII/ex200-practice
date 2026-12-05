@@ -6,11 +6,15 @@ lab: clean
 ---
 # The lab, and how a lesson goes
 
-Server is yours to break. Each step below is checked on it every few
-seconds; do what it says and the box moves on.
+Everything in this course is done on server, the lab's machine, not on
+this computer. Server is yours to break. Each step below is checked on it
+every few seconds; do what it says and the box moves on.
 
 ## A shell on server
-Press `$`: a shell on server opens beside this. In it, `sudo -i` makes you root, as you will be on the exam. Then `touch /root/ready`.
+Press `$`: a shell on server opens beside this. Its prompt says `student@server`; if it says your own computer's name, you are in the wrong place. In it, `sudo -i` makes you root, as you will be on the exam. Then `touch /root/ready`.
+
+> From a terminal of your own: `lab/ssh server` (or `lab/ssh infra`) in
+> the course's folder.
 
 > `$` runs ssh to the lesson's machine. `exit` (twice: root, then the
 > shell) closes the pane; `$` again opens a new one.

@@ -45,6 +45,7 @@ Run it again any time: it starts the machines if they are stopped, and
 |---|---|
 | `lab/up` | build, or start what is built |
 | `lab/reset clean [server infra]` | a machine back to clean, in about a minute (cnotes runs it before lessons that start clean) |
+| `lab/ssh server` | a shell on a machine (`lab/ssh infra` for the other), as student; `sudo -i` for root |
 | `lab/console server` | the machine's console, for when ssh cannot reach it (Ctrl-] leaves) |
 | `lab/down` | remove the machines (`--all`: the networks, pool and image too) |
 

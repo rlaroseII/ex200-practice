@@ -191,7 +191,7 @@ image() {
     local got
     got=$(sha256sum "$img" | cut -d' ' -f1)
     if [ "$got" != "$sha" ]; then
-        rm -f "$img"
+        rm -f "${img:?}"
         die "the image's sha256 is $got, not $sha: removed; run lab/up again to download it again"
     fi
     note "sha256 checked"
@@ -283,14 +283,14 @@ make_machine() {   # machine
     mkdir -p "$d"
     user_data "$m" > "$d/user-data"
     printf 'instance-id: ex200-%s\nlocal-hostname: %s\n' "$m" "$m" > "$d/meta-data"
-    sudo rm -f "$POOL_DIR/$m.qcow2" "$POOL_DIR/$m-clean.qcow2"
+    sudo rm -f "${POOL_DIR:?}/${m:?}.qcow2" "${POOL_DIR:?}/${m:?}-clean.qcow2"
     sudo qemu-img create -q -f qcow2 -F qcow2 -b "$POOL_DIR/$BASE" "$POOL_DIR/$m-build.qcow2" "$ROOT_SIZE"
     sudo mv "$POOL_DIR/$m-build.qcow2" "$POOL_DIR/$m.qcow2"
     local disks=(--disk "path=$POOL_DIR/$m.qcow2,format=qcow2,bus=virtio")
     local nets=(--network "network=$NET,mac=${MAC[$m]},model=virtio")
     if [ "$m" = server ]; then
         for s in "${SPARE[@]}"; do
-            sudo rm -f "$POOL_DIR/server-${s%%:*}.qcow2"
+            sudo rm -f "${POOL_DIR:?}/server-${s%%:*}.qcow2"
             sudo qemu-img create -q -f qcow2 "$POOL_DIR/server-${s%%:*}.qcow2" "${s##*:}"
             disks+=(--disk "path=$POOL_DIR/server-${s%%:*}.qcow2,format=qcow2,bus=virtio")
         done
@@ -342,7 +342,7 @@ keep_clean() {   # machine: its disk as it is now is "clean"; it runs on a copy
     note "$m: keeping a clean copy of its disk"
     shut_down "$m"
     sudo qemu-img convert -O qcow2 "$POOL_DIR/$m.qcow2" "$POOL_DIR/$m-clean.qcow2"
-    sudo rm -f "$POOL_DIR/$m.qcow2"
+    sudo rm -f "${POOL_DIR:?}/${m:?}.qcow2"
     sudo qemu-img create -q -f qcow2 -F qcow2 -b "$POOL_DIR/$m-clean.qcow2" "$POOL_DIR/$m.qcow2"
     v pool-refresh "$POOL" >/dev/null
 }
@@ -359,9 +359,9 @@ remove_machines() {
             v destroy "$m" >/dev/null 2>&1 || true
             v undefine "$m" --nvram >/dev/null 2>&1 || v undefine "$m" >/dev/null
         fi
-        sudo rm -f "$POOL_DIR/$m.qcow2" "$POOL_DIR/$m-clean.qcow2" "$POOL_DIR/$m-build.qcow2"
+        sudo rm -f "${POOL_DIR:?}/${m:?}.qcow2" "${POOL_DIR:?}/${m:?}-clean.qcow2" "${POOL_DIR:?}/${m:?}-build.qcow2"
     done
-    for s in "${SPARE[@]}"; do sudo rm -f "$POOL_DIR/server-${s%%:*}.qcow2"; done
+    for s in "${SPARE[@]}"; do sudo rm -f "${POOL_DIR:?}/server-${s%%:*}.qcow2"; done
     v pool-refresh "$POOL" >/dev/null 2>&1 || true
 }
 

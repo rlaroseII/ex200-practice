@@ -1,0 +1,70 @@
+---
+title: Copying between machines, and permission problems
+section: File systems
+learn: scp and rsync over ssh, sftp, chmod and chown, setgid folders, finding what blocks a user
+lab: clean
+---
+# Copying between machines, and permission problems
+
+ssh carries files too: `scp` copies, `rsync -a` copies only what changed,
+`sftp` is interactive. infra has the user `student` (password `student`)
+and accepts passwords (the lab's infra does; the exam's machines may not). On server, `/srv/reports` has the
+quarter's reports, and a team folder that its team cannot use.
+
+```setup
+mkdir -p /srv/reports /srv/team
+t=$(date +%s)
+for q in 1 2 3 4; do echo "report for Q$q ($t)" > /srv/reports/q$q.txt; done
+getent group team >/dev/null || groupadd team
+for u in ana ben; do id "$u" >/dev/null 2>&1 || useradd -G team "$u"; done
+chown root:root /srv/team
+chmod 755 /srv/team
+echo 'team notes' > /srv/team/notes.txt
+chmod 600 /srv/team/notes.txt
+```
+
+## To infra
+As root on server, copy the folder `/srv/reports` and its files to infra, as `/home/student/reports` (owned by student there).
+
+> `scp -r /srv/reports student@infra:` (or `rsync -av /srv/reports
+> student@infra:`), password `student`. The copy lands in the login's
+> home, owned by that login.
+
+```check
+printf '#!/bin/sh\necho student\n' > /root/.lab-pw-check && chmod 700 /root/.lab-pw-check
+r=$(SSH_ASKPASS=/root/.lab-pw-check SSH_ASKPASS_REQUIRE=force ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=5 \
+    student@infra 'cat reports/q1.txt reports/q2.txt reports/q3.txt reports/q4.txt && stat -c %U reports/q1.txt' < /dev/null 2>/dev/null)
+rm -f /root/.lab-pw-check
+[ "$r" = "$(cat /srv/reports/q1.txt /srv/reports/q2.txt /srv/reports/q3.txt /srv/reports/q4.txt; echo student)" ]
+```
+
+```solution
+printf '#!/bin/sh\necho student\n' > /root/.lab-pw && chmod 700 /root/.lab-pw
+SSH_ASKPASS=/root/.lab-pw SSH_ASKPASS_REQUIRE=force scp -o StrictHostKeyChecking=accept-new -r /srv/reports student@infra: < /dev/null >/dev/null 2>&1
+rm -f /root/.lab-pw
+```
+
+## A folder for a team
+Make `/srv/team` a folder where the members of the group `team` (ana and ben) can create, read and change files, others cannot enter, and new files in it belong to the group `team`. ana and ben must be able to read and change `notes.txt` too.
+
+> `chgrp -R team /srv/team`, `chmod 2770 /srv/team` (2 is setgid: new
+> files take the folder's group), and the file: `chmod 660`. Test as
+> them: `su - ana -c 'touch /srv/team/x'`. On the exam, read the error,
+> then `ls -ld` every folder of the path: a user needs x on each.
+
+```check
+[ "$(stat -c '%G %a' /srv/team)" = 'team 2770' ] &&
+su -s /bin/sh ana -c 'echo a >> /srv/team/notes.txt && touch /srv/team/from-ana' 2>/dev/null &&
+[ "$(stat -c %G /srv/team/from-ana)" = team ] &&
+su -s /bin/sh ben -c 'cat /srv/team/from-ana >/dev/null && echo b >> /srv/team/from-ana' 2>/dev/null &&
+! su -s /bin/sh student -c 'ls /srv/team' >/dev/null 2>&1
+s=$?
+rm -f /srv/team/from-ana
+exit $s
+```
+
+```solution
+chgrp -R team /srv/team
+chmod 2770 /srv/team
+chmod 660 /srv/team/notes.txt
+```

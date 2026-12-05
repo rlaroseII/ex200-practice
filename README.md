@@ -59,7 +59,7 @@ before the set-up's `dnf install` works, and lab/up does not do that.
 | Machine | Address | What it is for |
 |---|---|---|
 | server | 192.168.150.10 | where you work: 2 GiB, a 20 GiB system disk, spare disks vdb (2 GiB), vdc (2 GiB), vdd (1 GiB); a second network card, unconfigured; SELinux enforcing and firewalld running, as on the exam |
-| infra | 192.168.150.20 | what server uses: NFS exports (/exports/shared, /exports/home), a time source; 1 GiB |
+| infra | 192.168.150.20 | what server uses: NFS exports (/exports/shared, /exports/home), a time source, a package repository (`http://infra.lab.example/repo`) and a package file (`/rpms`); accepts passwords over ssh; 1 GiB |
 
 Logins: `student` / `student` (sudo without a password), `root` / `redhat`.
 Both machines are reachable only from this computer. `ssh -F lab/ssh_config
@@ -70,21 +70,44 @@ set server up: a volume to grow, a web server SELinux refuses, SELinux left
 permissive. Checks that matter from outside (is the page reachable through
 the firewall?) run on infra.
 
-## What it covers so far
+## What it covers
 
-| Objective group | Lessons | Status |
-|---|---|---|
-| 1. Essential tools | 02 Redirection and grep, 03 Archives, 04 Links and find | started |
-| 2. Manage software | | to write |
-| 3. Shell scripts | | to write |
-| 4. Operate running systems | | to write (boot targets, recovery, processes, tuned, journal) |
-| 5. Local storage | 08 A partition, 09 Logical volumes, 10 Grow a volume | started |
-| 6. File systems | 08, 09 (XFS, ext4, mounts by UUID) | started (VFAT, NFS, autofs to write) |
-| 7. Deploy and maintain | | to write (at, cron, timers, chrony, bootloader) |
-| 8. Basic networking | | to write (nmcli on the second card, IPv6, hostname) |
-| 9. Users and groups | 05 Users and groups, 06 Password aging, 07 Privileged access | done |
-| 10. Security | 11 The firewall, 12 SELinux modes, 13 File contexts, 14 A service on another port, 15 Booleans, 16 SSH keys and umask | done |
-| Mock exams | | to write: timed, every group, one reboot |
+Every objective in Red Hat's published list for EX200 (RHEL 10) has a
+lesson.
+
+| Objective group | Lessons |
+|---|---|
+| 1. Essential tools | 01 The lab (ssh, documentation), 02 Redirection and grep, 03 Archives, 04 Links and find |
+| 2. Manage software | 17 Packages and repositories, 18 Flatpak |
+| 3. Shell scripts | 19 Shell scripts |
+| 4. Operate running systems | 20 Targets and services, 21 The boot loader and getting in without a password, 22 Processes, priorities, tuning profiles, 23 Logs and the journal, 29 Copying between machines |
+| 5. Local storage | 08 A partition, 09 Logical volumes, 10 Grow a volume, 27 VFAT, XFS by label, swap |
+| 6. File systems | 08, 09, 10, 27, 28 NFS and autofs, 29 Permission problems |
+| 7. Deploy and maintain | 24 at, cron and timers, 25 Time from infra, 20 (services, default target), 21 (boot loader), 17 (packages) |
+| 8. Basic networking | 26 Addresses, names and the hostname, 11 (the firewall) |
+| 9. Users and groups | 05 Users and groups, 06 Password aging, 07 Privileged access |
+| 10. Security | 11 The firewall, 12 SELinux modes, 13 File contexts, 14 A service on another port, 15 Booleans, 16 SSH keys and umask |
+
+Lesson 18 (Flatpak) downloads from Flathub, so server needs the Internet
+for it (it has it, through this computer). Lesson 21 is done from
+server's console (`lab/console server`).
+
+## Mock exams
+
+Two full practice exams in `questions/`, 20 and 18 tasks across every
+objective group, 3 hours each, graded the way Red Hat grades: server is
+rebooted first, and each task is checked on the machine's state.
+
+```sh
+cnotes course . --quiz                       # pick one
+cnotes course . --quiz --exam "Mock exam B"
+```
+
+Each starts from a clean server with its own setup (exam B with an
+unknown root password: the console comes first). In a task, `s` opens a
+shell on server; Enter goes on, and the tasks are graded at the end.
+`--practice` checks each task as you go instead, with no clock. The 70%
+pass mark is this course's: Red Hat does not publish how it weighs tasks.
 
 ## Is every lesson right?
 
@@ -93,10 +116,12 @@ solution, and checks that the step's check then passes (and warns when a
 check passes before its solution: a check that checks nothing). Run it
 after changing a lesson; `--lesson N` for one.
 
-Lessons 02, 05, 06 and 07 have been verified against a stand-in machine,
-and lesson 16's key and umask steps by hand. The rest need the real lab
-(RHEL paths, spare disks, SELinux, firewalld, reboots): run `--verify` on
-it before trusting them.
+Lessons 02, 05, 06, 07 and 19, and lesson 29's permission step, have been
+verified against a stand-in machine, and lesson 16's key and umask steps
+by hand. The rest need the real lab (RHEL paths, spare disks, SELinux,
+firewalld, reboots): run `--verify` on it before trusting them. It takes
+a while (every lesson resets server, and many reboot it); `--lesson N`
+and `--exam NAME` verify one at a time.
 
 ## Writing a lesson
 

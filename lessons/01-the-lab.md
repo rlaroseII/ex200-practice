@@ -34,6 +34,24 @@ grep -qx 'server is mine' /root/ready
 echo 'server is mine' > /root/ready
 ```
 
+## The documentation
+The exam has no Internet, but every machine has its manuals. Find the man page that describes the format of `/etc/fstab` and put its section number (the number alone) in `/root/fstab-section`.
+
+> `man -k fstab` (or `apropos`) lists pages whose descriptions match;
+> `man 5 fstab` opens the one in section 5 (file formats), as `man 8
+> mount` opens a command's. In a page, `/word` searches, `n` goes on, `q`
+> quits. `info coreutils` is the GNU tools' longer manual, and
+> `/usr/share/doc/PACKAGE` holds examples and notes: chrony's has a
+> sample configuration.
+
+```check
+[ "$(tr -d '[:space:]' < /root/fstab-section 2>/dev/null)" = 5 ]
+```
+
+```solution
+echo 5 > /root/fstab-section
+```
+
 ## A reboot
 Reboot server: `systemctl reboot`. The pane's ssh ends; once server is back (a minute or so), the check sees it, and that `/root/ready` is still there.
 

@@ -24,6 +24,7 @@ The box's foot says the key that opens a shell beside the notes. After that, the
 ```
 
 ```check
+# why: /root/ready is not there yet (made as root, on server)
 test -f /root/ready
 ```
 
@@ -39,6 +40,7 @@ Put the line `server is mine` in `/root/ready` (`echo`, and `>`).
 ```
 
 ```check
+# why: /root/ready does not hold exactly the line: server is mine
 grep -qx 'server is mine' /root/ready
 ```
 
@@ -61,6 +63,7 @@ The exam has no Internet, but every machine has its manuals. Find the man page t
 ```
 
 ```check
+# why: /root/fstab-section does not hold the right section number
 [ "$(tr -d '[:space:]' < /root/fstab-section 2>/dev/null)" = 5 ]
 ```
 
@@ -79,6 +82,7 @@ systemd has a command for it. The check waits for the machine to come back.
 ```
 
 ```check rebooted
+# why: server has not rebooted since this step began, or /root/ready changed
 grep -qx 'server is mine' /root/ready
 ```
 

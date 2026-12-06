@@ -34,6 +34,7 @@ journalctl can filter by the tag (identifier) a program logged with. `-o cat` sh
 ```
 
 ```check
+# why: /root/door-code does not hold the code that was logged
 [ "$(tr -d '[:space:]' < /root/door-code 2>/dev/null)" = "$(cat /var/lib/lab/door-code)" ]
 ```
 
@@ -54,6 +55,7 @@ journald keeps the journal on disk if a certain folder exists, or if its config 
 ```
 
 ```check
+# why: the journal is not being written to /var/log/journal
 [ -d /var/log/journal ] && [ -n "$(find /var/log/journal -name '*.journal' 2>/dev/null | head -n 1)" ]
 ```
 
@@ -71,6 +73,7 @@ Reboot server. When it is back, the journal should still have the boot before it
 ```
 
 ```check rebooted
+# why: server has not rebooted yet, or the journal did not keep the boot before
 [ "$(journalctl --list-boots 2>/dev/null | grep -cE '[0-9a-f]{32}')" -ge 2 ]
 ```
 

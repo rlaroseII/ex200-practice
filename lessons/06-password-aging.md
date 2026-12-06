@@ -19,6 +19,7 @@ Password aging is `chage`. `chage -l NAME` lists the settings and names each one
 ```
 
 ```check
+# why: kate is missing, or her maximum password age is not 90 days
 [ "$(awk -F: '$1 == "kate" { print $5 }' /etc/shadow)" = 90 ]
 ```
 
@@ -37,6 +38,7 @@ chage sets the account's expiry date (as YYYY-MM-DD) with its own option, apart 
 ```
 
 ```check
+# why: kate's account does not expire on 2027-12-31
 [ "$(awk -F: '$1 == "kate" { print $8 }' /etc/shadow)" = "$(( $(date -ud 2027-12-31 +%s) / 86400 ))" ]
 ```
 
@@ -54,6 +56,7 @@ A password last changed on day 0 must be changed at once. chage, or one option o
 ```
 
 ```check
+# why: kate is not made to change her password at her next login
 [ "$(awk -F: '$1 == "kate" { print $3 }' /etc/shadow)" = 0 ]
 ```
 
@@ -72,6 +75,7 @@ The defaults for new users' aging are in `/etc/login.defs`. Change it, then make
 ```
 
 ```check
+# why: login.defs does not give new users 60 days, or newbie was made before that (or not at all)
 awk '$1 == "PASS_MAX_DAYS" { v = $2 } END { exit v != 60 }' /etc/login.defs &&
 [ "$(awk -F: '$1 == "newbie" { print $5 }' /etc/shadow)" = 60 ]
 ```

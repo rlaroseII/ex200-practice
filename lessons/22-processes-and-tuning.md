@@ -29,6 +29,7 @@ Find the process using most of server's CPU and kill it.
 ```
 
 ```check
+# why: the process eating the CPU is still running
 ! pgrep -x sha1sum >/dev/null
 ```
 
@@ -48,6 +49,7 @@ Give the process `nightly-batch` (its command line starts with that name) a nice
 ```
 
 ```check
+# why: nightly-batch is gone, or its niceness is not 10
 p=$(pgrep -f '^nightly-batch' | head -n 1)
 [ -n "$p" ] && [ "$(ps -o ni= -p "$p" | tr -d ' ')" = 10 ]
 ```
@@ -68,6 +70,7 @@ Make server use the tuned profile tuned recommends for it, now and after reboots
 ```
 
 ```check
+# why: the active tuned profile is not the recommended one, or tuned is not enabled
 r=$(tuned-adm recommend 2>/dev/null)
 [ -n "$r" ] && tuned-adm active 2>/dev/null | grep -q ": $r\$" && systemctl is-enabled -q tuned
 ```

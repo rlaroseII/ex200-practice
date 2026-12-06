@@ -23,6 +23,7 @@ parted's `mklabel`, then `mkpart` three times with starts and ends in MiB (from 
 ```
 
 ```check
+# why: /dev/vdb is not GPT with three partitions of about 500, 500 and 256 MiB
 [ "$(lsblk -dno PTTYPE /dev/vdb)" = gpt ] &&
 s=$(lsblk -bno SIZE /dev/vdb1 /dev/vdb2 /dev/vdb3 2>/dev/null | tr '\n' ' ') &&
 set -- $s && [ $# = 3 ] &&
@@ -48,6 +49,7 @@ Make a VFAT file system on `/dev/vdb1` and mount it at `/mnt/vfat` from fstab by
 ```
 
 ```check
+# why: /dev/vdb1 is not VFAT, not mounted at /mnt/vfat, or not in fstab by UUID
 u=$(blkid -s UUID -o value /dev/vdb1) && [ -n "$u" ] && [ "$(blkid -s TYPE -o value /dev/vdb1)" = vfat ] &&
 grep -Eq "^[[:space:]]*UUID=\"?$u\"?[[:space:]]+/mnt/vfat/?[[:space:]]+vfat[[:space:]]" /etc/fstab &&
 findmnt -rno SOURCE /mnt/vfat | grep -qx /dev/vdb1
@@ -72,6 +74,7 @@ mkfs.xfs takes a label as an option; fstab can name a file system by LABEL= as w
 ```
 
 ```check
+# why: /dev/vdb2 is not XFS labelled labdata, not mounted at /mnt/labdata, or not in fstab by LABEL
 [ "$(blkid -s LABEL -o value /dev/vdb2)" = labdata ] && [ "$(blkid -s TYPE -o value /dev/vdb2)" = xfs ] &&
 grep -Eq '^[[:space:]]*LABEL="?labdata"?[[:space:]]+/mnt/labdata/?[[:space:]]+xfs[[:space:]]' /etc/fstab &&
 findmnt -rno SOURCE /mnt/labdata | grep -qx /dev/vdb2
@@ -96,6 +99,7 @@ Swap is made with its own mk command and turned on with another; in fstab its mo
 ```
 
 ```check
+# why: /dev/vdb3 is not swap, not on, or not in fstab by UUID
 u=$(blkid -s UUID -o value /dev/vdb3) && [ -n "$u" ] && [ "$(blkid -s TYPE -o value /dev/vdb3)" = swap ] &&
 grep -Eq "^[[:space:]]*UUID=\"?$u\"?[[:space:]]+(none|swap)[[:space:]]+swap[[:space:]]" /etc/fstab &&
 swapon --show=NAME --noheadings | grep -qx /dev/vdb3
@@ -115,6 +119,7 @@ Reboot server. When it is back, all three are in use.
 ```
 
 ```check rebooted
+# why: server has not rebooted yet, or a mount or the swap did not come back
 findmnt -rno SOURCE /mnt/vfat | grep -qx /dev/vdb1 && findmnt -rno SOURCE /mnt/labdata | grep -qx /dev/vdb2 &&
 swapon --show=NAME --noheadings | grep -qx /dev/vdb3
 ```

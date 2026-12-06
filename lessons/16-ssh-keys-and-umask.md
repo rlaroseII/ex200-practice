@@ -29,6 +29,7 @@ As root on server, make a key pair (no passphrase, for this lab) in root's defau
 ```
 
 ```check
+# why: root has no key pair at /root/.ssh/id_ed25519 and .pub
 [ -f /root/.ssh/id_ed25519 ] && [ -f /root/.ssh/id_ed25519.pub ]
 ```
 
@@ -48,6 +49,7 @@ One ssh tool copies your public key into another account's authorized_keys (it a
 ```
 
 ```check
+# why: root on server cannot log in to deploy@infra without a password
 ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=5 deploy@infra true
 ```
 
@@ -69,6 +71,7 @@ Make server's sshd refuse logins as root, and apply it (reload sshd). Your own s
 ```
 
 ```check
+# why: sshd's settings in force do not refuse root logins, or sshd is not running
 sshd -T 2>/dev/null | grep -qx 'permitrootlogin no' && systemctl is-active -q sshd
 ```
 
@@ -89,6 +92,7 @@ umask takes bits away from 666 and 777. A user's login shell reads files in thei
 ```
 
 ```check
+# why: devops is missing, or their login shell's umask is not 027
 [ "$(runuser -l devops -c umask 2>/dev/null)" = 0027 ]
 ```
 

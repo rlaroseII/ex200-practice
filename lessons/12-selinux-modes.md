@@ -29,6 +29,7 @@ Make SELinux enforcing, now.
 ```
 
 ```check
+# why: SELinux is not enforcing now
 [ "$(getenforce)" = Enforcing ]
 ```
 
@@ -44,6 +45,7 @@ The mode at boot is in a file under /etc/selinux. (A kernel argument can overrid
 ```
 
 ```check
+# why: /etc/selinux/config does not say SELINUX=enforcing
 grep -Eq '^SELINUX=enforcing[[:space:]]*$' /etc/selinux/config
 ```
 
@@ -59,6 +61,7 @@ Check that file once more, then reboot.
 ```
 
 ```check rebooted
+# why: server has not rebooted yet, or it came back not enforcing (check the kernel arguments too)
 [ "$(getenforce)" = Enforcing ] && ! grep -qw 'selinux=0' /proc/cmdline
 ```
 

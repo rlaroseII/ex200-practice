@@ -29,6 +29,7 @@ Make every boot entry start the kernel with `audit_backlog_limit=8192`.
 ```
 
 ```check
+# why: not every boot entry has audit_backlog_limit=8192
 grubby --info=ALL 2>/dev/null | grep '^args=' | grep -vq 'audit_backlog_limit=8192' && exit 1
 grubby --info=DEFAULT 2>/dev/null | grep -q 'audit_backlog_limit=8192'
 ```
@@ -48,6 +49,7 @@ GRUB's own settings are in `/etc/default/grub`; they take effect when grub.cfg i
 ```
 
 ```check
+# why: GRUB_TIMEOUT is not 10, or grub.cfg was not made again from it
 grep -Eq '^GRUB_TIMEOUT=10$' /etc/default/grub && grep -Eq 'set timeout=10$' /boot/grub2/grub.cfg
 ```
 
@@ -84,6 +86,7 @@ At the GRUB menu, `e` edits an entry; an argument on the `linux` line stops the 
 ```
 
 ```check rebooted
+# why: server has not rebooted yet, or root's password, /etc/shadow's label or the kernel argument is not right
 h=$(getent shadow root | cut -d: -f2)
 python3 -W ignore -c 'import crypt, sys; sys.exit(crypt.crypt("Recovered-2026", sys.argv[1]) != sys.argv[1])' "$h" &&
 ls -Z /etc/shadow | grep -q shadow_t &&

@@ -18,6 +18,7 @@ Make the group `admins`, and the user `ops` in it (a secondary group).
 ```
 
 ```check
+# why: ops is missing, or not in the group admins
 id -nG ops | tr ' ' '\n' | grep -qx admins
 ```
 
@@ -38,6 +39,7 @@ A sudoers rule starts with who: a group's name has a % in front. NOPASSWD: goes 
 ```
 
 ```check
+# why: no valid rule in /etc/sudoers.d gives %admins every command without a password
 visudo -c -q &&
 grep -rqsE '^[[:space:]]*%admins[[:space:]]' /etc/sudoers.d/ &&
 sudo -l -U ops | grep -qE 'NOPASSWD: *ALL'
@@ -62,6 +64,7 @@ A rule can end with a full path and its arguments instead of ALL. `sudo -l -U ha
 ```
 
 ```check
+# why: harold cannot run that one command with sudo, or he may run more than it, or sudoers does not parse
 visudo -c -q &&
 sudo -l -U harold | grep -q '/usr/bin/systemctl restart chronyd' &&
 ! sudo -l -U harold | grep -qE '\(ALL( : ALL)?\) (NOPASSWD: )?ALL$'

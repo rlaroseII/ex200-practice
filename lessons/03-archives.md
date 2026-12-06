@@ -20,6 +20,7 @@ Make `/root/etc.tar.gz`: all of `/etc`, as a gzip-compressed tar archive.
 ```
 
 ```check
+# why: /root/etc.tar.gz is missing, not gzip-compressed, or does not hold etc/hosts
 [ "$(head -c2 /root/etc.tar.gz | od -An -tx1 | tr -d ' \n')" = 1f8b ] &&
 tar -tzf /root/etc.tar.gz | grep -qx 'etc/hosts'
 ```
@@ -36,6 +37,7 @@ The same as gzip, with the letter that picks bzip2 instead.
 ```
 
 ```check
+# why: /root/sysconfig.tar.bz2 is missing, not bzip2-compressed, or does not hold etc/sysconfig
 [ "$(head -c3 /root/sysconfig.tar.bz2)" = BZh ] &&
 tar -tjf /root/sysconfig.tar.bz2 | grep -q '^etc/sysconfig/'
 ```
@@ -55,6 +57,7 @@ tar extracts (`x`) named members only if you name them, as they are stored (no l
 ```
 
 ```check
+# why: /root/restore/etc/hosts is missing or differs, or more than that one file came out
 cmp -s /root/restore/etc/hosts /etc/hosts && [ ! -e /root/restore/etc/passwd ]
 ```
 

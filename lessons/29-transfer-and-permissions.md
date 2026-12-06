@@ -35,6 +35,7 @@ As root on server, copy the folder `/srv/reports` and its files to infra, as `/h
 ```
 
 ```check
+# why: infra has no /home/student/reports matching server's, owned by student
 printf '#!/bin/sh\necho student\n' > /root/.lab-pw-check && chmod 700 /root/.lab-pw-check
 r=$(SSH_ASKPASS=/root/.lab-pw-check SSH_ASKPASS_REQUIRE=force ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=5 \
     student@infra 'cat reports/q1.txt reports/q2.txt reports/q3.txt reports/q4.txt && stat -c %U reports/q1.txt' < /dev/null 2>/dev/null)
@@ -61,6 +62,7 @@ The folder's group, then its mode: one extra bit (the setgid bit) makes new file
 ```
 
 ```check
+# why: /srv/team is not group team with mode 2770, or ana and ben cannot share files there (or others can enter)
 [ "$(stat -c '%G %a' /srv/team)" = 'team 2770' ] &&
 su -s /bin/sh ana -c 'echo a >> /srv/team/notes.txt && touch /srv/team/from-ana' 2>/dev/null &&
 [ "$(stat -c %G /srv/team/from-ana)" = team ] &&

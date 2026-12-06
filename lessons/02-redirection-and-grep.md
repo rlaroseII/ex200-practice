@@ -19,6 +19,7 @@ One program prints the lines of a file that contain a word; one sign sends its o
 ```
 
 ```check
+# why: /root/nologin.txt is not exactly the nologin lines of /etc/passwd, in order
 grep nologin /etc/passwd | cmp -s - /root/nologin.txt
 ```
 
@@ -34,6 +35,7 @@ There are two redirections for output: one replaces the file, the other appends 
 ```
 
 ```check
+# why: /root/nologin.txt should be those lines, then the hostname on the last line
 { grep nologin /etc/passwd; hostname; } | cmp -s - /root/nologin.txt
 ```
 
@@ -51,6 +53,7 @@ Programs write errors on stream 2. A redirection can name the stream it moves.
 ```
 
 ```check
+# why: /root/errors.txt should hold the error about /nowhere and nothing from the listing
 grep -q nowhere /root/errors.txt && ! grep -q nologin.txt /root/errors.txt
 ```
 
@@ -69,6 +72,7 @@ In a regular expression one character anchors a match to the start of the line (
 ```
 
 ```check
+# why: /root/ssh-services.txt is not exactly the lines of /etc/services that start with ssh
 grep '^ssh' /etc/services | cmp -s - /root/ssh-services.txt
 ```
 
@@ -86,6 +90,7 @@ Anchor the shell at the end of the line, then count the matching lines: grep has
 ```
 
 ```check
+# why: /root/bash-users.txt does not hold the right count (the number alone)
 [ "$(tr -d '[:space:]' < /root/bash-users.txt)" = "$(grep -c '/bin/bash$' /etc/passwd)" ]
 ```
 

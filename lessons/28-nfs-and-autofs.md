@@ -25,6 +25,7 @@ Mount `infra:/exports/shared` at `/mnt/shared`, from fstab, now and at every boo
 ```
 
 ```check
+# why: infra's /exports/shared is not mounted at /mnt/shared from fstab
 grep -Eq '^[[:space:]]*infra(\.lab\.example)?:/exports/shared/?[[:space:]]+/mnt/shared/?[[:space:]]+nfs4?[[:space:]]' /etc/fstab &&
 findmnt -rno FSTYPE,SOURCE /mnt/shared | grep -Eq '^nfs4? infra(\.lab\.example)?:/exports/shared$' &&
 grep -q 'shared from infra' /mnt/shared/README
@@ -51,6 +52,7 @@ autofs: a master entry (in `/etc/auto.master.d/NAME.autofs`) names a folder and 
 ```
 
 ```check
+# why: autofs is not running and enabled, or /remote/remoteuser1 and remoteuser2 do not mount from infra
 systemctl is-active -q autofs && systemctl is-enabled -q autofs &&
 grep -q "remoteuser1's home" /remote/remoteuser1/WELCOME 2>/dev/null &&
 grep -q "remoteuser2's home" /remote/remoteuser2/WELCOME 2>/dev/null &&
@@ -72,6 +74,7 @@ autofs must be enabled, and the fstab line right. `ls /remote/remoteuser1` shoul
 ```
 
 ```check rebooted
+# why: server has not rebooted yet, or the share or the autofs homes did not come back
 grep -q 'shared from infra' /mnt/shared/README && grep -q "remoteuser1's home" /remote/remoteuser1/WELCOME 2>/dev/null
 ```
 

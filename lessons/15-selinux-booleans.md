@@ -24,6 +24,7 @@ Let httpd connect to the network, persistently.
 ```
 
 ```check
+# why: httpd_can_network_connect is not on, or not set persistently (-P)
 getsebool httpd_can_network_connect | grep -q -- '--> on$' &&
 semanage boolean -l -C | grep -q '^httpd_can_network_connect '
 ```
@@ -40,6 +41,7 @@ Look for a boolean about home folders in the same list (`semanage boolean -l` de
 ```
 
 ```check
+# why: the boolean for users' home folders is not on, or not set persistently (-P)
 getsebool httpd_enable_homedirs | grep -q -- '--> on$' &&
 semanage boolean -l -C | grep -q '^httpd_enable_homedirs '
 ```
@@ -56,6 +58,7 @@ Reboot server. Both should still be on.
 ```
 
 ```check rebooted
+# why: server has not rebooted yet, or a boolean was not kept
 getsebool httpd_can_network_connect | grep -q -- '--> on$' &&
 getsebool httpd_enable_homedirs | grep -q -- '--> on$'
 ```

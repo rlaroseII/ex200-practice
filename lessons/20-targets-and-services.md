@@ -31,6 +31,7 @@ Make server boot into `multi-user.target` from now on.
 ```
 
 ```check
+# why: the default target is not multi-user.target
 [ "$(systemctl get-default)" = multi-user.target ]
 ```
 
@@ -50,6 +51,7 @@ systemctl can start a service and enable it in one command.
 ```
 
 ```check
+# why: atd is not both running and enabled
 systemctl is-active -q atd && [ "$(systemctl is-enabled atd)" = enabled ]
 ```
 
@@ -69,6 +71,7 @@ disable only removes it from boot; another systemctl verb stops anything at all 
 ```
 
 ```check
+# why: kdump is not masked, or it is running
 [ "$(systemctl is-enabled kdump 2>/dev/null)" = masked ] && ! systemctl is-active -q kdump
 ```
 
@@ -85,6 +88,7 @@ Check `systemctl get-default` and `systemctl is-enabled atd`, then reboot.
 ```
 
 ```check rebooted
+# why: server has not rebooted yet, or it came back in the wrong target or without atd
 [ "$(systemctl get-default)" = multi-user.target ] && systemctl is-active -q atd &&
 systemctl is-active -q multi-user.target && ! systemctl is-active -q graphical.target
 ```

@@ -45,6 +45,7 @@ Add a rule that labels `/srv/web` and everything in it `httpd_sys_content_t`, an
 ```
 
 ```check
+# why: /srv/web is not labelled httpd_sys_content_t by a rule (restorecon would still change something)
 [ "$(stat -c %C /srv/web/index.html | cut -d: -f3)" = httpd_sys_content_t ] &&
 [ "$(stat -c %C /srv/web | cut -d: -f3)" = httpd_sys_content_t ] &&
 [ -z "$(restorecon -Rnv /srv/web)" ]
@@ -63,6 +64,7 @@ If the labels are right, Apache may only need to read the files again. `journalc
 ```
 
 ```check
+# why: http://localhost/ does not serve the page yet (Apache's error log, and ausearch -m avc, say why)
 curl -s --max-time 5 http://localhost/ | grep -q 'web from srv'
 ```
 
@@ -78,6 +80,7 @@ Same as in the firewall lesson: a service, both sets of rules.
 ```
 
 ```check host=infra
+# why: infra cannot get the page from server: is http open in the firewall?
 curl -s --max-time 5 http://server/ | grep -q 'web from srv'
 ```
 
@@ -94,6 +97,7 @@ A relabel applies the rules to every file: `chcon` changes would be lost, rules 
 ```
 
 ```check rebooted
+# why: server has not rebooted with a relabel yet, or the page or its labels did not survive it
 [ ! -e /.autorelabel ] && [ "$(stat -c %C /srv/web/index.html | cut -d: -f3)" = httpd_sys_content_t ] &&
 curl -s --max-time 5 http://localhost/ | grep -q 'web from srv'
 ```

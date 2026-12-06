@@ -19,6 +19,7 @@ Give `/dev/vdb` a GPT partition table.
 ```
 
 ```check
+# why: /dev/vdb has no GPT partition table
 [ "$(blkid -o value -s PTTYPE /dev/vdb)" = gpt ]
 ```
 
@@ -37,6 +38,7 @@ parted's `mkpart` takes a start and an end; starting at 1MiB keeps it aligned. `
 ```
 
 ```check
+# why: /dev/vdb1 is missing or not between 500 and 525 MiB
 [ -b /dev/vdb1 ] && s=$(lsblk -bdno SIZE /dev/vdb1) && [ "$s" -ge 524288000 ] && [ "$s" -le 550502400 ]
 ```
 
@@ -53,6 +55,7 @@ Each file system has its own `mkfs.TYPE`.
 ```
 
 ```check
+# why: /dev/vdb1 does not hold an XFS file system
 [ "$(blkid -o value -s TYPE /dev/vdb1)" = xfs ]
 ```
 
@@ -72,6 +75,7 @@ Mount it at `/mnt/data`, from an `/etc/fstab` line that names it by UUID, and mo
 ```
 
 ```check
+# why: /dev/vdb1 is not mounted at /mnt/data, or fstab does not name it by UUID
 u=$(blkid -o value -s UUID /dev/vdb1) && [ -n "$u" ] &&
 grep -Eq "^[[:space:]]*UUID=\"?$u\"?[[:space:]]+/mnt/data/?[[:space:]]+xfs[[:space:]]" /etc/fstab &&
 findmnt -rno SOURCE /mnt/data | grep -qx /dev/vdb1
@@ -96,6 +100,7 @@ Only fstab brings mounts back after a reboot. Test with `mount -a` before you re
 ```
 
 ```check rebooted
+# why: server has not rebooted yet, or /mnt/data did not come back mounted
 findmnt -rno SOURCE /mnt/data | grep -qx /dev/vdb1
 ```
 

@@ -19,6 +19,7 @@ Make `/root/original` with any text in it, then `/root/hard`: a hard link to it.
 ```
 
 ```check
+# why: /root/hard is not a hard link to /root/original (same inode, not a symlink)
 [ -f /root/original ] && [ ! -L /root/hard ] &&
 [ "$(stat -c %i /root/original)" = "$(stat -c %i /root/hard)" ]
 ```
@@ -39,6 +40,7 @@ Make `/root/soft`, a symbolic link to `/root/original`.
 ```
 
 ```check
+# why: /root/soft is not a symbolic link to /root/original
 [ -L /root/soft ] && [ "$(readlink -f /root/soft)" = /root/original ]
 ```
 
@@ -56,6 +58,7 @@ List every regular file under `/usr/bin` larger than 1 MiB, one full path per li
 ```
 
 ```check
+# why: /root/big.txt does not list exactly the files over 1 MiB under /usr/bin
 [ -s /root/big.txt ] && diff <(find /usr/bin -type f -size +1M | sort) <(sort /root/big.txt) >/dev/null
 ```
 
@@ -74,6 +77,7 @@ Copy every file under `/etc` whose name ends in `.repo` into `/root/repos/` (mak
 ```
 
 ```check
+# why: /root/repos/ does not hold a copy of every .repo file under /etc
 n=$(find /etc -type f -name '*.repo' | wc -l)
 [ "$n" -gt 0 ] || exit 1
 for f in $(find /etc -type f -name '*.repo'); do cmp -s "$f" "/root/repos/$(basename "$f")" || exit 1; done

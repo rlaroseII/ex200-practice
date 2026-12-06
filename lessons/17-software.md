@@ -35,6 +35,7 @@ dnf reads `*.repo` files in `/etc/yum.repos.d/`: a [section] with an id, a name,
 ```
 
 ```check
+# why: dnf has no enabled repository labrepo that offers zsh
 dnf -q repolist --enabled 2>/dev/null | grep -q '^labrepo[[:space:]]' &&
 dnf -q --disablerepo='*' --enablerepo=labrepo repoquery zsh 2>/dev/null | grep -q '^zsh'
 ```
@@ -51,6 +52,7 @@ Install `zsh`.
 ```
 
 ```check
+# why: zsh is not installed
 rpm -q zsh >/dev/null
 ```
 
@@ -71,6 +73,7 @@ curl (or a browser on the exam) fetches the file; `dnf install` takes a file too
 ```
 
 ```check
+# why: tree is not installed, or was not installed from a package file
 rpm -q tree >/dev/null && dnf -q info --installed tree 2>/dev/null | grep -Eiq '^(from repo|from_repo).*(@commandline|commandline)'
 ```
 
@@ -92,6 +95,7 @@ dnf's opposite of install. `dnf history` lists what was done.
 ```
 
 ```check
+# why: zsh is still installed
 ! rpm -q zsh >/dev/null 2>&1
 ```
 

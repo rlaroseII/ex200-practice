@@ -17,6 +17,7 @@ LVM's commands start with what they make: pv, vg, lv. `pvs` lists physical volum
 ```
 
 ```check
+# why: /dev/vdc is not an LVM physical volume
 pvs /dev/vdc >/dev/null 2>&1
 ```
 
@@ -34,6 +35,7 @@ Make the volume group `vg_data` from `/dev/vdc`, with physical extents of 16 MiB
 ```
 
 ```check
+# why: vg_data is missing or its extents are not 16 MiB
 [ "$(vgs --noheadings --units m -o vg_extent_size vg_data | tr -d ' ')" = 16.00m ]
 ```
 
@@ -52,6 +54,7 @@ Make the logical volume `lv_data` in `vg_data`, 50 extents in size.
 ```
 
 ```check
+# why: vg_data/lv_data is missing or not 50 extents (800 MiB)
 [ "$(lvs --noheadings --units m -o lv_size vg_data/lv_data | tr -d ' ')" = 800.00m ]
 ```
 
@@ -67,6 +70,7 @@ A logical volume is a device like a partition: `/dev/VG/LV`. Make the file syste
 ```
 
 ```check
+# why: lv_data is not mounted at /mnt/lvdata as ext4, or not in fstab
 findmnt -rno SOURCE,FSTYPE /mnt/lvdata | grep -qx '/dev/mapper/vg_data-lv_data ext4' &&
 grep -Eq '[[:space:]]/mnt/lvdata/?[[:space:]]+ext4[[:space:]]' /etc/fstab
 ```
@@ -87,6 +91,7 @@ fstab again: what is not there is not mounted after a reboot. `mount -a` first.
 ```
 
 ```check rebooted
+# why: server has not rebooted yet, or /mnt/lvdata did not come back mounted
 findmnt -rno SOURCE /mnt/lvdata | grep -qx /dev/mapper/vg_data-lv_data
 ```
 

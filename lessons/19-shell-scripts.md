@@ -25,6 +25,7 @@ Write `/usr/local/bin/greet`: with one argument it prints `Hello, NAME` (the arg
 ```
 
 ```check
+# why: /usr/local/bin/greet is missing, not executable, or did not greet, or say its usage and exit 2
 f=/usr/local/bin/greet
 [ -x $f ] && [ "$($f Rick 2>/dev/null)" = 'Hello, Rick' ] && [ "$($f 'Ann Lee' 2>/dev/null)" = 'Hello, Ann Lee' ] &&
 [ -z "$($f 2>/dev/null)" ] && [ "$($f 2>&1 >/dev/null)" = 'usage: greet NAME' ] && { $f >/dev/null 2>&1; [ $? -eq 2 ]; }
@@ -53,6 +54,7 @@ Write `/usr/local/bin/bash-users`: it prints the name of each user in `/etc/pass
 ```
 
 ```check
+# why: /usr/local/bin/bash-users is missing or did not print the bash users in order
 f=/usr/local/bin/bash-users
 [ -x $f ] && [ "$($f)" = "$(awk -F: '$7 == "/bin/bash" { print $1 }' /etc/passwd)" ]
 ```
@@ -81,6 +83,7 @@ Write `/usr/local/bin/count-files`: for each argument, it prints `ARG: N` where 
 ```
 
 ```check
+# why: /usr/local/bin/count-files gave the wrong lines or exit status for a test set of folders
 f=/usr/local/bin/count-files
 t=$(mktemp -d) && mkdir -p "$t/a/sub" "$t/b c" && touch "$t/a/1" "$t/a/2" "$t/a/sub/3" "$t/b c/x" &&
 out=$($f "$t/a" "$t/b c" "$t/none"); rc=$?

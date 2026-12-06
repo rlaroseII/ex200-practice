@@ -30,6 +30,7 @@ Label TCP port 82 `http_port_t`.
 ```
 
 ```check
+# why: TCP port 82 is not labelled http_port_t
 semanage port -l | awk '$1 == "http_port_t" && $2 == "tcp"' | grep -qE '(^|[ ,])82(,|$| )'
 ```
 
@@ -45,6 +46,7 @@ One systemctl command starts a service and enables it. `systemctl status httpd` 
 ```
 
 ```check
+# why: httpd is not running and enabled, or does not answer on port 82
 systemctl is-active -q httpd && systemctl is-enabled -q httpd &&
 curl -s --max-time 5 http://localhost:82/ | grep -q 'port 82 works'
 ```
@@ -62,6 +64,7 @@ A port in the firewall: NUMBER/PROTOCOL, both sets of rules.
 ```
 
 ```check host=infra
+# why: infra cannot reach port 82 on server: is it open in the firewall?
 curl -s --max-time 5 http://server:82/ | grep -q 'port 82 works'
 ```
 
@@ -78,6 +81,7 @@ The port label and the firewall rule are both permanent if you made them so; the
 ```
 
 ```check rebooted
+# why: server has not rebooted yet, or httpd, the port or the firewall rule did not come back
 systemctl is-active -q httpd && firewall-cmd -q --query-port=82/tcp &&
 curl -s --max-time 5 http://localhost:82/ | grep -q 'port 82 works'
 ```

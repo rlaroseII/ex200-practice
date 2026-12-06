@@ -17,6 +17,7 @@ Make the group `sysadmins`, with GID `2000`.
 ```
 
 ```check
+# why: the group sysadmins does not exist with GID 2000
 [ "$(getent group sysadmins | cut -d: -f3)" = 2000 ]
 ```
 
@@ -36,6 +37,7 @@ Make the users `natasha` and `harry`, each with `sysadmins` as a secondary group
 ```
 
 ```check
+# why: natasha and harry are not both users with sysadmins as a secondary group
 for u in natasha harry; do id -nG "$u" | tr ' ' '\n' | grep -qx sysadmins || exit 1; done
 ```
 
@@ -52,6 +54,7 @@ A user's shell is set when the user is made (or changed later with `usermod`). `
 ```
 
 ```check
+# why: sarah is missing, has a login shell, or is in sysadmins
 case "$(getent passwd sarah | cut -d: -f7)" in /sbin/nologin|/usr/sbin/nologin) ;; *) exit 1 ;; esac
 ! id -nG sarah | tr ' ' '\n' | grep -qx sysadmins
 ```
@@ -68,6 +71,7 @@ Make the user `alex` with UID `3456`.
 ```
 
 ```check
+# why: alex does not exist with UID 3456
 [ "$(id -u alex)" = 3456 ]
 ```
 
@@ -86,6 +90,7 @@ Give `natasha`, `harry`, `sarah` and `alex` each a password (any).
 ```
 
 ```check
+# why: not every one of natasha, harry, sarah and alex has a password set
 for u in natasha harry sarah alex; do
     awk -F: -v u="$u" '$1 == u { ok = ($2 ~ /^\$/) } END { exit !ok }' /etc/shadow || exit 1
 done

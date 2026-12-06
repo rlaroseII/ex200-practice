@@ -24,6 +24,7 @@ chrony's sources are the `server` and `pool` lines in `/etc/chrony.conf`. `chron
 ```
 
 ```check
+# why: chrony.conf does not name infra as its only source, chronyd is not enabled, or it does not follow infra yet
 [ "$(grep -Ec '^[[:space:]]*(server|pool)[[:space:]]' /etc/chrony.conf)" = 1 ] &&
 grep -Eq '^[[:space:]]*server[[:space:]]+infra(\.lab\.example)?[[:space:]]' /etc/chrony.conf &&
 systemctl is-enabled -q chronyd && chronyc -n sources 2>/dev/null | grep -q '^\^[*+].*192\.168\.150\.20'
@@ -48,6 +49,7 @@ Set server's time zone to `America/Chicago`.
 ```
 
 ```check
+# why: the time zone is not America/Chicago
 [ "$(timedatectl show -p Timezone --value 2>/dev/null)" = America/Chicago ]
 ```
 

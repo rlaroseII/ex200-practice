@@ -35,6 +35,7 @@ Grow `lv_data` to 1200 MiB, and its file system with it, while it stays mounted.
 ```
 
 ```check
+# why: lv_data is not 1200 MiB, its file system did not grow with it, or keep.txt changed
 [ "$(lvs --noheadings --units m -o lv_size vg_data/lv_data | tr -d ' ')" = 1200.00m ] &&
 [ "$(df -BM --output=size /mnt/lvdata | tail -1 | tr -dc 0-9)" -gt 1100 ] &&
 sha256sum -c --status /root/.keep.sum
@@ -54,6 +55,7 @@ A disk joins a group with the vg command that extends it (it makes the physical 
 ```
 
 ```check
+# why: /dev/vdd is not in vg_data
 [ "$(pvs --noheadings -o vg_name /dev/vdd | tr -d ' ')" = vg_data ]
 ```
 
@@ -71,6 +73,7 @@ Grow `lv_data` to use every free extent in `vg_data`, its file system too.
 ```
 
 ```check
+# why: vg_data still has free extents, the file system did not grow, or keep.txt changed
 [ "$(vgs --noheadings -o vg_free_count vg_data | tr -d ' ')" = 0 ] &&
 [ "$(df -BM --output=size /mnt/lvdata | tail -1 | tr -dc 0-9)" -gt 2500 ] &&
 sha256sum -c --status /root/.keep.sum
@@ -88,6 +91,7 @@ Nothing new to do: check `lvs` and `df -h /mnt/lvdata` before you reboot.
 ```
 
 ```check rebooted
+# why: server has not rebooted yet, the volume is not mounted, or keep.txt changed
 findmnt -rno SOURCE /mnt/lvdata | grep -qx /dev/mapper/vg_data-lv_data &&
 sha256sum -c --status /root/.keep.sum
 ```

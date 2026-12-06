@@ -29,6 +29,7 @@ firewall-cmd changes the runtime rules unless told `--permanent`; one command co
 ```
 
 ```check
+# why: http is not allowed both now and in the permanent rules
 firewall-cmd -q --query-service=http && firewall-cmd -q --permanent --query-service=http
 ```
 
@@ -45,6 +46,7 @@ Ports are written NUMBER/PROTOCOL. The same two sets of rules as for services.
 ```
 
 ```check
+# why: 8443/tcp is not allowed both now and in the permanent rules
 firewall-cmd -q --query-port=8443/tcp && firewall-cmd -q --permanent --query-port=8443/tcp
 ```
 
@@ -61,6 +63,7 @@ Make sure the `cockpit` service is not allowed in the default zone, now or at bo
 ```
 
 ```check
+# why: cockpit is still allowed, now or in the permanent rules
 ! firewall-cmd -q --query-service=cockpit && ! firewall-cmd -q --permanent --query-service=cockpit
 ```
 
@@ -77,6 +80,7 @@ What is permanent survives a reboot. `firewall-cmd --permanent --list-all` shows
 ```
 
 ```check rebooted
+# why: server has not rebooted yet, firewalld is not running and enabled, or http or 8443/tcp is gone
 systemctl is-active -q firewalld && systemctl is-enabled -q firewalld &&
 firewall-cmd -q --query-service=http && firewall-cmd -q --query-port=8443/tcp
 ```

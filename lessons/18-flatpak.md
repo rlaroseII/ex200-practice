@@ -27,6 +27,7 @@ Add Flathub as a system-wide remote named `flathub`: `https://dl.flathub.org/rep
 ```
 
 ```check
+# why: there is no system-wide Flatpak remote named flathub
 flatpak remotes --system --columns=name 2>/dev/null | grep -qx flathub
 ```
 
@@ -46,6 +47,7 @@ Install one app from it, system-wide: `org.gnome.Calculator`, say.
 ```
 
 ```check
+# why: no Flatpak app is installed system-wide
 flatpak list --system --app --columns=application 2>/dev/null | grep -q .
 ```
 
@@ -63,6 +65,7 @@ Uninstall it, and the runtimes nothing uses any more.
 ```
 
 ```check
+# why: a Flatpak app or runtime is still installed system-wide
 [ -z "$(flatpak list --system --app --columns=application 2>/dev/null)" ] &&
 [ -z "$(flatpak list --system --runtime --columns=application 2>/dev/null)" ]
 ```

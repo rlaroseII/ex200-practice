@@ -22,6 +22,7 @@ Make an at job that runs `date > /root/at-ran` at 23:45 today.
 ```
 
 ```check
+# why: there is no at job at 23:45 that runs date > /root/at-ran
 for j in $(atq | awk '{ print $1 }'); do
     atq | awk -v j="$j" '$1 == j' | grep -q ' 23:45:00 ' && at -c "$j" | grep -q 'date > /root/at-ran' && exit 0
 done
@@ -45,6 +46,7 @@ As the user `student`, run `logger lab-cron` every 2 minutes, from 9:00 to 17:59
 ```
 
 ```check
+# why: student's crontab has no line running logger lab-cron every 2 minutes, 9 to 17, Monday to Friday
 crontab -l -u student 2>/dev/null | awk '$1 == "*/2" && $2 == "9-17" && $3 == "*" && $4 == "*" &&
     tolower($5) ~ /^(1-5|mon-fri)$/ && $6 == "logger" && $7 == "lab-cron" { ok = 1 } END { exit !ok }'
 ```
@@ -69,6 +71,7 @@ Two units with the same name: a .service (Type=oneshot, ExecStart=) and a .timer
 ```
 
 ```check
+# why: lab-clean.timer is not running and enabled at 02:00 daily, or its service did not delete a .lab file
 systemctl is-active -q lab-clean.timer && [ "$(systemctl is-enabled lab-clean.timer 2>/dev/null)" = enabled ] &&
 systemctl show -p TimersCalendar lab-clean.timer | grep -q 'OnCalendar=\*-\*-\* 02:00:00' &&
 touch /var/tmp/x.lab && systemctl start lab-clean.service && [ ! -e /var/tmp/x.lab ]

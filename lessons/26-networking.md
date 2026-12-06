@@ -33,6 +33,7 @@ Make a connection named `lab2` on the second card, with the addresses `10.150.2.
 ```
 
 ```check
+# why: the connection lab2 is missing, not manual on the second card, or does not have both addresses up
 d=$(cat /etc/lab-nic2)
 [ "$(nmcli -g connection.interface-name,ipv4.method,ipv6.method connection show lab2 2>/dev/null | tr '\n' ' ')" = "$d manual manual " ] &&
 ip -4 -o addr show dev "$d" | grep -q ' 10\.150\.2\.10/24 ' && ip -6 -o addr show dev "$d" | grep -q ' fd00:150:2::10/64 '
@@ -56,6 +57,7 @@ Make server's hostname `rhcsa.lab.example`, for good.
 ```
 
 ```check
+# why: the hostname is not rhcsa.lab.example, now and in /etc/hostname
 [ "$(hostnamectl hostname 2>/dev/null || hostname)" = rhcsa.lab.example ] && [ "$(cat /etc/hostname)" = rhcsa.lab.example ]
 ```
 
@@ -76,6 +78,7 @@ Names that need no DNS go in one file in /etc. `getent hosts NAME` looks a name 
 ```
 
 ```check
+# why: storage and storage.lab.example do not both resolve to 10.150.2.20
 [ "$(getent hosts storage.lab.example | awk '{ print $1 }')" = 10.150.2.20 ] && [ "$(getent hosts storage | awk '{ print $1 }')" = 10.150.2.20 ]
 ```
 
@@ -91,6 +94,7 @@ A connection with autoconnect comes back by itself; `nmcli connection show lab2`
 ```
 
 ```check rebooted
+# why: server has not rebooted yet, or the addresses or the hostname did not come back
 d=$(cat /etc/lab-nic2)
 ip -4 -o addr show dev "$d" | grep -q ' 10\.150\.2\.10/24 ' && ip -6 -o addr show dev "$d" | grep -q ' fd00:150:2::10/64 ' &&
 [ "$(hostname)" = rhcsa.lab.example ]

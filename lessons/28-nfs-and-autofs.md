@@ -20,6 +20,10 @@ Mount `infra:/exports/shared` at `/mnt/shared`, from fstab, now and at every boo
 > `infra.lab.example:/exports/shared /mnt/shared nfs defaults,_netdev 0
 > 0`: `_netdev` waits for the network (systemd also guesses it for nfs).
 
+```hint
+`showmount -e infra` lists what infra exports. An NFS fstab line names HOST:/path, with type nfs; `_netdev` waits for the network.
+```
+
 ```check
 grep -Eq '^[[:space:]]*infra(\.lab\.example)?:/exports/shared/?[[:space:]]+/mnt/shared/?[[:space:]]+nfs4?[[:space:]]' /etc/fstab &&
 findmnt -rno FSTYPE,SOURCE /mnt/shared | grep -Eq '^nfs4? infra(\.lab\.example)?:/exports/shared$' &&
@@ -42,6 +46,10 @@ With autofs, make `/remote/USER` mount `infra:/exports/home/USER` for any user's
 > enable --now autofs`. `ls /remote` shows nothing until you `cd` into a
 > name: that is autofs at work.
 
+```hint
+autofs: a master entry (in `/etc/auto.master.d/NAME.autofs`) names a folder and a map file; in the map, `*` is the name asked for and `&` puts it in the path. Then the autofs service.
+```
+
 ```check
 systemctl is-active -q autofs && systemctl is-enabled -q autofs &&
 grep -q "remoteuser1's home" /remote/remoteuser1/WELCOME 2>/dev/null &&
@@ -58,6 +66,10 @@ systemctl restart autofs
 
 ## After a reboot
 Reboot server. When it is back, both still work.
+
+```hint
+autofs must be enabled, and the fstab line right. `ls /remote/remoteuser1` should trigger the mount.
+```
 
 ```check rebooted
 grep -q 'shared from infra' /mnt/shared/README && grep -q "remoteuser1's home" /remote/remoteuser1/WELCOME 2>/dev/null

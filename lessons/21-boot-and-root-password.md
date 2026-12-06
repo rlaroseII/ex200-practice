@@ -24,6 +24,10 @@ echo "root:$(head -c 24 /dev/urandom | base64)" | chpasswd
 ## A kernel argument
 Make every boot entry start the kernel with `audit_backlog_limit=8192`.
 
+```hint
+`grubby` changes boot entries; `grubby --info=ALL` shows each one's args. It can change all entries at once.
+```
+
 ```check
 grubby --info=ALL 2>/dev/null | grep '^args=' | grep -vq 'audit_backlog_limit=8192' && exit 1
 grubby --info=DEFAULT 2>/dev/null | grep -q 'audit_backlog_limit=8192'
@@ -38,6 +42,10 @@ Make GRUB wait 10 seconds before it boots the default entry.
 
 > Set `GRUB_TIMEOUT=10` in `/etc/default/grub` and run grub2-mkconfig:
 > the file alone changes nothing.
+
+```hint
+GRUB's own settings are in `/etc/default/grub`; they take effect when grub.cfg is made again from it.
+```
 
 ```check
 grep -Eq '^GRUB_TIMEOUT=10$' /etc/default/grub && grep -Eq 'set timeout=10$' /boot/grub2/grub.cfg
@@ -70,6 +78,10 @@ Nobody knows root's password now. From server's console, interrupt its boot and 
 > it, nobody can log in. On RHEL 10 `init=/bin/bash` works too: then
 > `mount -o remount,rw /`, `passwd`, `touch /.autorelabel`, `exec
 > /sbin/init`.
+
+```hint
+At the GRUB menu, `e` edits an entry; an argument on the `linux` line stops the boot in the initramfs. The real system is mounted read-only under /sysroot. SELinux labels need fixing after.
+```
 
 ```check rebooted
 h=$(getent shadow root | cut -d: -f2)

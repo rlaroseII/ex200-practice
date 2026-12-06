@@ -28,6 +28,10 @@ Make a connection named `lab2` on the second card, with the addresses `10.150.2.
 > To change one later: `nmcli connection modify lab2 ipv4.addresses
 > ...` and `up` again.
 
+```hint
+`nmcli connection add` takes a name, a type, the interface and ipv4./ipv6. settings: method manual and the addresses. Then bring it up.
+```
+
 ```check
 d=$(cat /etc/lab-nic2)
 [ "$(nmcli -g connection.interface-name,ipv4.method,ipv6.method connection show lab2 2>/dev/null | tr '\n' ' ')" = "$d manual manual " ] &&
@@ -47,6 +51,10 @@ Make server's hostname `rhcsa.lab.example`, for good.
 > `hostnamectl hostname rhcsa.lab.example` (it writes /etc/hostname).
 > The prompt shows it at your next login.
 
+```hint
+`hostnamectl` shows and sets it (it writes /etc/hostname).
+```
+
 ```check
 [ "$(hostnamectl hostname 2>/dev/null || hostname)" = rhcsa.lab.example ] && [ "$(cat /etc/hostname)" = rhcsa.lab.example ]
 ```
@@ -63,6 +71,10 @@ Make the names `storage.lab.example` and `storage` resolve to `10.150.2.20` on s
 > /etc/nsswitch.conf); `dig` and `nslookup` ask DNS only and miss
 > /etc/hosts. The DNS servers themselves: `ipv4.dns` on a connection.
 
+```hint
+Names that need no DNS go in one file in /etc. `getent hosts NAME` looks a name up the way programs do.
+```
+
 ```check
 [ "$(getent hosts storage.lab.example | awk '{ print $1 }')" = 10.150.2.20 ] && [ "$(getent hosts storage | awk '{ print $1 }')" = 10.150.2.20 ]
 ```
@@ -73,6 +85,10 @@ echo '10.150.2.20 storage.lab.example storage' >> /etc/hosts
 
 ## After a reboot
 Reboot server. When it is back, the second card has both addresses and the hostname is still rhcsa.lab.example.
+
+```hint
+A connection with autoconnect comes back by itself; `nmcli connection show lab2` says if it has it.
+```
 
 ```check rebooted
 d=$(cat /etc/lab-nic2)

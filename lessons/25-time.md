@@ -19,6 +19,10 @@ Make chronyd on server use `infra.lab.example` as its only time source, and chec
 > it cannot reach. `chronyc tracking` and `timedatectl` say whether the
 > clock is synchronized.
 
+```hint
+chrony's sources are the `server` and `pool` lines in `/etc/chrony.conf`. `chronyc sources` shows which one it follows (^*).
+```
+
 ```check
 [ "$(grep -Ec '^[[:space:]]*(server|pool)[[:space:]]' /etc/chrony.conf)" = 1 ] &&
 grep -Eq '^[[:space:]]*server[[:space:]]+infra(\.lab\.example)?[[:space:]]' /etc/chrony.conf &&
@@ -38,6 +42,10 @@ Set server's time zone to `America/Chicago`.
 
 > `timedatectl list-timezones | grep Chicago`, `timedatectl set-timezone
 > America/Chicago`. It is the /etc/localtime link.
+
+```hint
+`timedatectl list-timezones` and its set command.
+```
 
 ```check
 [ "$(timedatectl show -p Timezone --value 2>/dev/null)" = America/Chicago ]

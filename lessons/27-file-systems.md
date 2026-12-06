@@ -18,6 +18,10 @@ for good: the exam says "by UUID" or "by label", and both work in fstab.
 ## Three partitions
 Make a GPT partition table on `/dev/vdb` and three partitions: about 500 MiB, about 500 MiB, and about 256 MiB.
 
+```hint
+parted's `mklabel`, then `mkpart` three times with starts and ends in MiB (from 1MiB). `lsblk /dev/vdb` shows them.
+```
+
 ```check
 [ "$(lsblk -dno PTTYPE /dev/vdb)" = gpt ] &&
 s=$(lsblk -bno SIZE /dev/vdb1 /dev/vdb2 /dev/vdb3 2>/dev/null | tr '\n' ' ') &&
@@ -39,6 +43,10 @@ Make a VFAT file system on `/dev/vdb1` and mount it at `/mnt/vfat` from fstab by
 > `systemctl daemon-reload`) tries the whole file, so an error shows now
 > and not at the next boot.
 
+```hint
+`mkfs.vfat`. A VFAT UUID is short (ABCD-1234); `blkid` shows it. The fstab type is vfat.
+```
+
 ```check
 u=$(blkid -s UUID -o value /dev/vdb1) && [ -n "$u" ] && [ "$(blkid -s TYPE -o value /dev/vdb1)" = vfat ] &&
 grep -Eq "^[[:space:]]*UUID=\"?$u\"?[[:space:]]+/mnt/vfat/?[[:space:]]+vfat[[:space:]]" /etc/fstab &&
@@ -58,6 +66,10 @@ Make an XFS file system labelled `labdata` on `/dev/vdb2` and mount it at `/mnt/
 
 > `mkfs.xfs -L labdata /dev/vdb2` (`xfs_admin -L` relabels one). fstab:
 > `LABEL=labdata /mnt/labdata xfs defaults 0 0`. ext4 labels: `e2label`.
+
+```hint
+mkfs.xfs takes a label as an option; fstab can name a file system by LABEL= as well as UUID=.
+```
 
 ```check
 [ "$(blkid -s LABEL -o value /dev/vdb2)" = labdata ] && [ "$(blkid -s TYPE -o value /dev/vdb2)" = xfs ] &&
@@ -79,6 +91,10 @@ Make `/dev/vdb3` swap space, on now and at every boot, by UUID, in addition to a
 > `mkswap /dev/vdb3`, fstab: `UUID=... none swap defaults 0 0`, `swapon
 > -a`. `swapon --show` and `free -h` show it.
 
+```hint
+Swap is made with its own mk command and turned on with another; in fstab its mount point is none and its type swap.
+```
+
 ```check
 u=$(blkid -s UUID -o value /dev/vdb3) && [ -n "$u" ] && [ "$(blkid -s TYPE -o value /dev/vdb3)" = swap ] &&
 grep -Eq "^[[:space:]]*UUID=\"?$u\"?[[:space:]]+(none|swap)[[:space:]]+swap[[:space:]]" /etc/fstab &&
@@ -93,6 +109,10 @@ swapon -a
 
 ## After a reboot
 Reboot server. When it is back, all three are in use.
+
+```hint
+`mount -a` and `swapon -a` test fstab before the reboot does.
+```
 
 ```check rebooted
 findmnt -rno SOURCE /mnt/vfat | grep -qx /dev/vdb1 && findmnt -rno SOURCE /mnt/labdata | grep -qx /dev/vdb2 &&

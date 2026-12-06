@@ -14,6 +14,10 @@ Make the user `kate`, and set her password to be changed every 90 days at most.
 
 > `chage -M DAYS USER`; `chage -l USER` shows it.
 
+```hint
+Password aging is `chage`. `chage -l NAME` lists the settings and names each one.
+```
+
 ```check
 [ "$(awk -F: '$1 == "kate" { print $5 }' /etc/shadow)" = 90 ]
 ```
@@ -28,6 +32,10 @@ Make `kate`'s account expire on 2027-12-31.
 
 > `chage -E YYYY-MM-DD USER`. In /etc/shadow it is kept as days since 1970.
 
+```hint
+chage sets the account's expiry date (as YYYY-MM-DD) with its own option, apart from the password's.
+```
+
 ```check
 [ "$(awk -F: '$1 == "kate" { print $8 }' /etc/shadow)" = "$(( $(date -ud 2027-12-31 +%s) / 86400 ))" ]
 ```
@@ -40,6 +48,10 @@ chage -E 2027-12-31 kate
 Make `kate` change her password the next time she logs in.
 
 > `chage -d 0 USER`: the last change "on day 0" means it is due now.
+
+```hint
+A password last changed on day 0 must be changed at once. chage, or one option of `passwd`.
+```
 
 ```check
 [ "$(awk -F: '$1 == "kate" { print $3 }' /etc/shadow)" = 0 ]
@@ -54,6 +66,10 @@ New users from now on get passwords that must change every 60 days. Then make th
 
 > PASS_MAX_DAYS in /etc/login.defs; it applies when useradd makes the
 > account, not to accounts already there.
+
+```hint
+The defaults for new users' aging are in `/etc/login.defs`. Change it, then make the user: it only applies to users made after.
+```
 
 ```check
 awk '$1 == "PASS_MAX_DAYS" { v = $2 } END { exit v != 60 }' /etc/login.defs &&

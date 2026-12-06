@@ -12,6 +12,10 @@ in these groups, one who may not log in. Read each task twice.
 ## A group with a set GID
 Make the group `sysadmins`, with GID `2000`.
 
+```hint
+`groupadd` takes an option for the group's number. `getent group NAME` shows it.
+```
+
 ```check
 [ "$(getent group sysadmins | cut -d: -f3)" = 2000 ]
 ```
@@ -27,6 +31,10 @@ Make the users `natasha` and `harry`, each with `sysadmins` as a secondary group
 > `usermod -aG` adds a group to a user who exists (without `-a` it
 > replaces their groups). `id USER` shows them.
 
+```hint
+`useradd` has one option for the primary group and another for secondary ones. `id NAME` shows both.
+```
+
 ```check
 for u in natasha harry; do id -nG "$u" | tr ' ' '\n' | grep -qx sysadmins || exit 1; done
 ```
@@ -39,6 +47,10 @@ useradd -G sysadmins harry
 ## One who may not log in
 Make the user `sarah`, with no interactive shell (`/sbin/nologin`), and not in `sysadmins`.
 
+```hint
+A user's shell is set when the user is made (or changed later with `usermod`). `cat /etc/shells` lists the shells; nologin is not one you log in with.
+```
+
 ```check
 case "$(getent passwd sarah | cut -d: -f7)" in /sbin/nologin|/usr/sbin/nologin) ;; *) exit 1 ;; esac
 ! id -nG sarah | tr ' ' '\n' | grep -qx sysadmins
@@ -50,6 +62,10 @@ useradd -s /sbin/nologin sarah
 
 ## A set UID
 Make the user `alex` with UID `3456`.
+
+```hint
+`useradd` takes the user's number as an option. `id` shows it.
+```
 
 ```check
 [ "$(id -u alex)" = 3456 ]
@@ -64,6 +80,10 @@ Give `natasha`, `harry`, `sarah` and `alex` each a password (any).
 
 > `passwd USER` asks; `echo 'USER:PASSWORD' | chpasswd` does not. In
 > /etc/shadow a set password starts with `$`; `!` or `!!` means none.
+
+```hint
+`passwd NAME` asks; `chpasswd` reads `name:password` lines, for several at once.
+```
 
 ```check
 for u in natasha harry sarah alex; do

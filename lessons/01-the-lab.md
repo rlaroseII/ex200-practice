@@ -19,6 +19,10 @@ Press `$`: a shell on server opens beside this. Its prompt says `student@server`
 > `$` runs ssh to the lesson's machine. `exit` (twice: root, then the
 > shell) closes the pane; `$` again opens a new one.
 
+```hint
+The box's foot says the key that opens a shell beside the notes. After that, the command for root, then one that makes an empty file.
+```
+
 ```check
 test -f /root/ready
 ```
@@ -29,6 +33,10 @@ touch /root/ready
 
 ## Words in a file
 Put the line `server is mine` in `/root/ready` (`echo`, and `>`).
+
+```hint
+`echo` prints a line; one redirection sign sends it into a file, replacing what is there.
+```
 
 ```check
 grep -qx 'server is mine' /root/ready
@@ -48,6 +56,10 @@ The exam has no Internet, but every machine has its manuals. Find the man page t
 > `/usr/share/doc/PACKAGE` holds examples and notes: chrony's has a
 > sample configuration.
 
+```hint
+`man -k` searches the manuals' one-line descriptions. Manual sections are numbered: one of them is for file formats.
+```
+
 ```check
 [ "$(tr -d '[:space:]' < /root/fstab-section 2>/dev/null)" = 5 ]
 ```
@@ -61,6 +73,10 @@ Reboot server: `systemctl reboot`. The pane's ssh ends; once server is back (a m
 
 > The exam grades each machine after rebooting it. Every storage, network
 > and service lesson ends with a reboot for that reason.
+
+```hint
+systemd has a command for it. The check waits for the machine to come back.
+```
 
 ```check rebooted
 grep -qx 'server is mine' /root/ready

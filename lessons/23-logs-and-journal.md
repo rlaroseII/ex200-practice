@@ -29,6 +29,10 @@ logger -t lab-door -p auth.warning "the door code is now $code"
 ## Find it in the journal
 A program tagged `lab-door` logged a door code on server. Put the code, the number alone, in `/root/door-code`.
 
+```hint
+journalctl can filter by the tag (identifier) a program logged with. `-o cat` shows the messages alone.
+```
+
 ```check
 [ "$(tr -d '[:space:]' < /root/door-code 2>/dev/null)" = "$(cat /var/lib/lab/door-code)" ]
 ```
@@ -45,6 +49,10 @@ Make the journal kept across reboots.
 > `/etc/systemd/journald.conf.d/`. Files there are read after
 > journald.conf and win.
 
+```hint
+journald keeps the journal on disk if a certain folder exists, or if its config says Storage=persistent.
+```
+
 ```check
 [ -d /var/log/journal ] && [ -n "$(find /var/log/journal -name '*.journal' 2>/dev/null | head -n 1)" ]
 ```
@@ -57,6 +65,10 @@ journalctl --flush
 
 ## After a reboot
 Reboot server. When it is back, the journal should still have the boot before it.
+
+```hint
+`journalctl --list-boots` will list two boots once the journal is kept.
+```
 
 ```check rebooted
 [ "$(journalctl --list-boots 2>/dev/null | grep -cE '[0-9a-f]{32}')" -ge 2 ]

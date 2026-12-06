@@ -30,6 +30,10 @@ Grow `lv_data` to 1200 MiB, and its file system with it, while it stays mounted.
 > too (resize2fs for ext4, xfs_growfs for XFS). Forget `-r` and `df`
 > still shows the old size.
 
+```hint
+`lvextend` grows the volume; one of its options grows the file system in the same command.
+```
+
 ```check
 [ "$(lvs --noheadings --units m -o lv_size vg_data/lv_data | tr -d ' ')" = 1200.00m ] &&
 [ "$(df -BM --output=size /mnt/lvdata | tail -1 | tr -dc 0-9)" -gt 1100 ] &&
@@ -45,6 +49,10 @@ Add `/dev/vdd` to `vg_data`.
 
 > `vgextend vg_data /dev/vdd` (it makes vdd a physical volume first).
 
+```hint
+A disk joins a group with the vg command that extends it (it makes the physical volume if needed).
+```
+
 ```check
 [ "$(pvs --noheadings -o vg_name /dev/vdd | tr -d ' ')" = vg_data ]
 ```
@@ -58,6 +66,10 @@ Grow `lv_data` to use every free extent in `vg_data`, its file system too.
 
 > `lvextend -r -l +100%FREE vg_data/lv_data`.
 
+```hint
+`lvextend -l` takes extents, and percentages of what is free too.
+```
+
 ```check
 [ "$(vgs --noheadings -o vg_free_count vg_data | tr -d ' ')" = 0 ] &&
 [ "$(df -BM --output=size /mnt/lvdata | tail -1 | tr -dc 0-9)" -gt 2500 ] &&
@@ -70,6 +82,10 @@ lvextend -r -l +100%FREE vg_data/lv_data
 
 ## After a reboot
 Reboot server. The volume should be mounted, its size kept, and `keep.txt` unchanged.
+
+```hint
+Nothing new to do: check `lvs` and `df -h /mnt/lvdata` before you reboot.
+```
 
 ```check rebooted
 findmnt -rno SOURCE /mnt/lvdata | grep -qx /dev/mapper/vg_data-lv_data &&

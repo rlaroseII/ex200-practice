@@ -24,6 +24,10 @@ Allow the `http` service in the default zone, now and permanently.
 > `--permanent` (at boot). Or `--permanent` first, then `--reload`.
 > `firewall-cmd --get-services` lists the names it knows.
 
+```hint
+firewall-cmd changes the runtime rules unless told `--permanent`; one command copies the permanent ones into force (or do both).
+```
+
 ```check
 firewall-cmd -q --query-service=http && firewall-cmd -q --permanent --query-service=http
 ```
@@ -35,6 +39,10 @@ firewall-cmd -q --reload
 
 ## A port
 Allow TCP port `8443` in the default zone, now and permanently.
+
+```hint
+Ports are written NUMBER/PROTOCOL. The same two sets of rules as for services.
+```
 
 ```check
 firewall-cmd -q --query-port=8443/tcp && firewall-cmd -q --permanent --query-port=8443/tcp
@@ -48,6 +56,10 @@ firewall-cmd -q --reload
 ## One that should not be there
 Make sure the `cockpit` service is not allowed in the default zone, now or at boot (remove it if it is).
 
+```hint
+`firewall-cmd --list-all` shows what is allowed; removing is the add command's twin. Both sets again.
+```
+
 ```check
 ! firewall-cmd -q --query-service=cockpit && ! firewall-cmd -q --permanent --query-service=cockpit
 ```
@@ -59,6 +71,10 @@ firewall-cmd -q --reload
 
 ## After a reboot
 Reboot server. http and 8443/tcp should still be allowed, and firewalld running.
+
+```hint
+What is permanent survives a reboot. `firewall-cmd --permanent --list-all` shows it.
+```
 
 ```check rebooted
 systemctl is-active -q firewalld && systemctl is-enabled -q firewalld &&

@@ -24,6 +24,10 @@ tuned-adm profile powersave >/dev/null 2>&1 || true
 ## The CPU hog
 Find the process using most of server's CPU and kill it.
 
+```hint
+`top` sorts by CPU (or `ps aux --sort=-%cpu`). kill takes a PID; pkill takes a name.
+```
+
 ```check
 ! pgrep -x sha1sum >/dev/null
 ```
@@ -38,6 +42,10 @@ Give the process `nightly-batch` (its command line starts with that name) a nice
 > Niceness runs from -20 (first) to 19 (last); 0 is the default. `renice
 > -n 10 -p PID`; `nice -n 10 COMMAND` starts a command with one. Only root
 > may lower a niceness.
+
+```hint
+`pgrep -f` finds a process by its command line; `renice` changes a running process's niceness.
+```
 
 ```check
 p=$(pgrep -f '^nightly-batch' | head -n 1)
@@ -54,6 +62,10 @@ Make server use the tuned profile tuned recommends for it, now and after reboots
 > `tuned-adm list`, `tuned-adm recommend`, `tuned-adm profile NAME`,
 > `tuned-adm active`. The choice is kept in /etc/tuned. tuned must be
 > running and enabled for it to apply at boot.
+
+```hint
+`tuned-adm` lists, recommends, sets and shows profiles. tuned must be enabled for it to apply at boot.
+```
 
 ```check
 r=$(tuned-adm recommend 2>/dev/null)

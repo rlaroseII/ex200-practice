@@ -14,6 +14,10 @@ Give `/dev/vdb` a GPT partition table.
 
 > `parted /dev/vdb mklabel gpt` (or `gdisk`, or `fdisk` with `g`).
 
+```hint
+`parted DEVICE mklabel ...`, or `gdisk`/`fdisk` interactively. `parted DEVICE print` shows the label.
+```
+
 ```check
 [ "$(blkid -o value -s PTTYPE /dev/vdb)" = gpt ]
 ```
@@ -28,6 +32,10 @@ Make one partition on `/dev/vdb`, 512 MiB (500 to 525 MiB counts), so `/dev/vdb1
 > `parted /dev/vdb mkpart data xfs 1MiB 513MiB`; `udevadm settle` if the
 > device is slow to show. `lsblk` shows sizes.
 
+```hint
+parted's `mkpart` takes a start and an end; starting at 1MiB keeps it aligned. `lsblk` shows the new partition.
+```
+
 ```check
 [ -b /dev/vdb1 ] && s=$(lsblk -bdno SIZE /dev/vdb1) && [ "$s" -ge 524288000 ] && [ "$s" -le 550502400 ]
 ```
@@ -39,6 +47,10 @@ udevadm settle
 
 ## An XFS file system
 Make an XFS file system on `/dev/vdb1`.
+
+```hint
+Each file system has its own `mkfs.TYPE`.
+```
 
 ```check
 [ "$(blkid -o value -s TYPE /dev/vdb1)" = xfs ]
@@ -54,6 +66,10 @@ Mount it at `/mnt/data`, from an `/etc/fstab` line that names it by UUID, and mo
 > `blkid /dev/vdb1` shows the UUID. After editing fstab:
 > `systemctl daemon-reload`, then `mount -a` (an error there is an error
 > at boot).
+
+```hint
+`blkid` shows a partition's UUID. An fstab line is: what, where, type, options, dump, pass. `mount -a` (after `systemctl daemon-reload`) tests the file.
+```
 
 ```check
 u=$(blkid -o value -s UUID /dev/vdb1) && [ -n "$u" ] &&
@@ -74,6 +90,10 @@ Reboot server (`systemctl reboot`). When it is back, `/mnt/data` should be mount
 > If server does not come back, the console shows why: an fstab line
 > that cannot mount stops the boot in emergency mode. `lab/console
 > server` on this computer reaches it (root's password: redhat).
+
+```hint
+Only fstab brings mounts back after a reboot. Test with `mount -a` before you reboot.
+```
 
 ```check rebooted
 findmnt -rno SOURCE /mnt/data | grep -qx /dev/vdb1

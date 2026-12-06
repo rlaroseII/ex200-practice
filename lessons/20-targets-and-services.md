@@ -26,6 +26,10 @@ systemctl disable --now atd >/dev/null 2>&1
 ## The default target
 Make server boot into `multi-user.target` from now on.
 
+```hint
+`systemctl get-default` says it; its partner sets it.
+```
+
 ```check
 [ "$(systemctl get-default)" = multi-user.target ]
 ```
@@ -40,6 +44,10 @@ Start `atd` now, and make it start at every boot.
 > `systemctl enable --now atd`. `systemctl status atd` shows both: the
 > "Loaded" line says enabled or disabled, "Active" running or not.
 > `systemctl is-enabled` and `is-active` say it in one word, for scripts.
+
+```hint
+systemctl can start a service and enable it in one command.
+```
 
 ```check
 systemctl is-active -q atd && [ "$(systemctl is-enabled atd)" = enabled ]
@@ -56,6 +64,10 @@ Make sure nothing can start `kdump` (on server it is not needed): stopped, and m
 > the boot-time link, and anything that wants the unit still starts it.
 > `unmask` undoes it.
 
+```hint
+disable only removes it from boot; another systemctl verb stops anything at all from starting it.
+```
+
 ```check
 [ "$(systemctl is-enabled kdump 2>/dev/null)" = masked ] && ! systemctl is-active -q kdump
 ```
@@ -67,6 +79,10 @@ systemctl mask kdump
 
 ## After a reboot
 Reboot server. When it is back: multi-user.target, atd running.
+
+```hint
+Check `systemctl get-default` and `systemctl is-enabled atd`, then reboot.
+```
 
 ```check rebooted
 [ "$(systemctl get-default)" = multi-user.target ] && systemctl is-active -q atd &&

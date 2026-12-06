@@ -40,6 +40,10 @@ Add a rule that labels `/srv/web` and everything in it `httpd_sys_content_t`, an
 > `restorecon -Rv /srv/web`. `man semanage-fcontext` has this example at
 > the bottom; `restorecon -Rnv` shows what it would change.
 
+```hint
+`semanage fcontext -a` adds a rule for a path pattern; it changes no file by itself. The command that applies rules to files comes after. `ls -Z` shows labels.
+```
+
 ```check
 [ "$(stat -c %C /srv/web/index.html | cut -d: -f3)" = httpd_sys_content_t ] &&
 [ "$(stat -c %C /srv/web | cut -d: -f3)" = httpd_sys_content_t ] &&
@@ -54,6 +58,10 @@ restorecon -R /srv/web
 ## The page, here
 `curl localhost` should now show the page.
 
+```hint
+If the labels are right, Apache may only need to read the files again. `journalctl -u httpd` and `ausearch -m avc` say what it was refused.
+```
+
 ```check
 curl -s --max-time 5 http://localhost/ | grep -q 'web from srv'
 ```
@@ -64,6 +72,10 @@ systemctl restart httpd
 
 ## The page, from infra
 Let infra see it too: open the firewall for http, now and permanently.
+
+```hint
+Same as in the firewall lesson: a service, both sets of rules.
+```
 
 ```check host=infra
 curl -s --max-time 5 http://server/ | grep -q 'web from srv'
@@ -76,6 +88,10 @@ firewall-cmd -q --reload
 
 ## After a relabel and a reboot
 Make the whole system relabel at the next boot (`touch /.autorelabel`), then reboot. The page should still be served: only a rule survives a relabel. (The relabel makes this boot slower.)
+
+```hint
+A relabel applies the rules to every file: `chcon` changes would be lost, rules are not. The step says the file to make.
+```
 
 ```check rebooted
 [ ! -e /.autorelabel ] && [ "$(stat -c %C /srv/web/index.html | cut -d: -f3)" = httpd_sys_content_t ] &&

@@ -19,6 +19,10 @@ List the booleans about httpd with their descriptions: `semanage boolean -l | gr
 ## Connections out, for good
 Let httpd connect to the network, persistently.
 
+```hint
+`getsebool -a | grep httpd` lists Apache's booleans. setsebool changes one; one option makes it last across reboots.
+```
+
 ```check
 getsebool httpd_can_network_connect | grep -q -- '--> on$' &&
 semanage boolean -l -C | grep -q '^httpd_can_network_connect '
@@ -31,6 +35,10 @@ setsebool -P httpd_can_network_connect on
 ## Users' web pages, for good
 Let httpd read users' home folders (for `~user` pages), persistently.
 
+```hint
+Look for a boolean about home folders in the same list (`semanage boolean -l` describes each one).
+```
+
 ```check
 getsebool httpd_enable_homedirs | grep -q -- '--> on$' &&
 semanage boolean -l -C | grep -q '^httpd_enable_homedirs '
@@ -42,6 +50,10 @@ setsebool -P httpd_enable_homedirs on
 
 ## After a reboot
 Reboot server. Both should still be on.
+
+```hint
+`semanage boolean -l -C` lists only what was changed persistently.
+```
 
 ```check rebooted
 getsebool httpd_can_network_connect | grep -q -- '--> on$' &&

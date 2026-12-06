@@ -17,6 +17,10 @@ Make an at job that runs `date > /root/at-ran` at 23:45 today.
 > (its command at the end), `atrm N` removes it. `echo CMD | at TIME`
 > does it in one line. atd must be running.
 
+```hint
+`at TIME` reads the commands to run from its input; `atq` lists jobs and `at -c N` shows one.
+```
+
 ```check
 for j in $(atq | awk '{ print $1 }'); do
     atq | awk -v j="$j" '$1 == j' | grep -q ' 23:45:00 ' && at -c "$j" | grep -q 'date > /root/at-ran' && exit 0
@@ -35,6 +39,10 @@ As the user `student`, run `logger lab-cron` every 2 minutes, from 9:00 to 17:59
 > fields: minute, hour, day of month, month, day of week: `*/2 9-17 * *
 > 1-5`. `crontab -l -u student` lists it. `man 5 crontab` has the
 > syntax. A file in /etc/cron.d needs a sixth field, the user.
+
+```hint
+`crontab -e -u USER` edits a user's crontab. Five fields: minute, hour, day of month, month, day of week; `*/2` and ranges work (`man 5 crontab`).
+```
 
 ```check
 crontab -l -u student 2>/dev/null | awk '$1 == "*/2" && $2 == "9-17" && $3 == "*" && $4 == "*" &&
@@ -55,6 +63,10 @@ Make a systemd timer `lab-clean.timer` that runs `lab-clean.service` every day a
 > `WantedBy=timers.target`. Then `systemctl daemon-reload` and
 > `systemctl enable --now lab-clean.timer` (the timer, not the service).
 > `systemd-analyze calendar '*-*-* 02:00'` checks a time expression.
+
+```hint
+Two units with the same name: a .service (Type=oneshot, ExecStart=) and a .timer (OnCalendar=, WantedBy=timers.target). Enable the timer, not the service. `systemd-analyze calendar` tests a time.
+```
 
 ```check
 systemctl is-active -q lab-clean.timer && [ "$(systemctl is-enabled lab-clean.timer 2>/dev/null)" = enabled ] &&

@@ -24,6 +24,10 @@ As root on server, make a key pair (no passphrase, for this lab) in root's defau
 > `ssh-keygen -t ed25519` and Enter at each question: the private key is
 > `~/.ssh/id_ed25519`, the public one ends in `.pub`.
 
+```hint
+`ssh-keygen` makes the pair; Enter at each question takes the default place and no passphrase.
+```
+
 ```check
 [ -f /root/.ssh/id_ed25519 ] && [ -f /root/.ssh/id_ed25519.pub ]
 ```
@@ -38,6 +42,10 @@ Put root's public key in deploy's account on infra, so `ssh deploy@infra` from s
 > `ssh-copy-id deploy@infra` (the password, once). It appends the key to
 > `~deploy/.ssh/authorized_keys` and sets that file's permissions;
 > sshd ignores a key whose files others can write.
+
+```hint
+One ssh tool copies your public key into another account's authorized_keys (it asks for that account's password once).
+```
 
 ```check
 ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=5 deploy@infra true
@@ -56,6 +64,10 @@ Make server's sshd refuse logins as root, and apply it (reload sshd). Your own s
 > `/etc/ssh/sshd_config.d/` are read first, and the first value given
 > for a setting wins: look there before editing sshd_config.
 
+```hint
+`sshd -T` prints the settings in force. Files in `/etc/ssh/sshd_config.d/` are read first, and the first value given wins. Then reload sshd.
+```
+
 ```check
 sshd -T 2>/dev/null | grep -qx 'permitrootlogin no' && systemctl is-active -q sshd
 ```
@@ -71,6 +83,10 @@ Make the user `devops`, whose new files are not readable by others: umask `027` 
 > umask takes bits away from 666 (files) and 777 (folders): 027 gives
 > 640 and 750. Per user: `~/.bashrc` (or `~/.bash_profile`); for
 > everyone: a file in `/etc/profile.d/`.
+
+```hint
+umask takes bits away from 666 and 777. A user's login shell reads files in their home on start.
+```
 
 ```check
 [ "$(runuser -l devops -c umask 2>/dev/null)" = 0027 ]

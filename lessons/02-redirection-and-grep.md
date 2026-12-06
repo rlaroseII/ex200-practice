@@ -14,6 +14,10 @@ As root on server: put every line of `/etc/passwd` that contains `nologin` into 
 
 > `grep PATTERN FILE > OUT`. `>` makes OUT or replaces what was in it.
 
+```hint
+One program prints the lines of a file that contain a word; one sign sends its output into a file.
+```
+
 ```check
 grep nologin /etc/passwd | cmp -s - /root/nologin.txt
 ```
@@ -24,6 +28,10 @@ grep nologin /etc/passwd > /root/nologin.txt
 
 ## Add to the end
 Add the output of `hostname` to the end of `/root/nologin.txt`, keeping what is already in it.
+
+```hint
+There are two redirections for output: one replaces the file, the other appends to it.
+```
 
 ```check
 { grep nologin /etc/passwd; hostname; } | cmp -s - /root/nologin.txt
@@ -37,6 +45,10 @@ hostname >> /root/nologin.txt
 Run `ls /root /nowhere`. Send only its error messages to `/root/errors.txt`; the listing of /root still goes to the screen.
 
 > Output is stream 1, errors stream 2: `2>` sends the errors, `&>` both.
+
+```hint
+Programs write errors on stream 2. A redirection can name the stream it moves.
+```
 
 ```check
 grep -q nowhere /root/errors.txt && ! grep -q nologin.txt /root/errors.txt
@@ -52,6 +64,10 @@ Put every line of `/etc/services` that starts with `ssh` into `/root/ssh-service
 > In a regular expression `^` is the start of a line and `$` its end.
 > `man 7 regex`; `grep -E` for `|`, `+` and `?` without backslashes.
 
+```hint
+In a regular expression one character anchors a match to the start of the line (`man 7 regex`).
+```
+
 ```check
 grep '^ssh' /etc/services | cmp -s - /root/ssh-services.txt
 ```
@@ -64,6 +80,10 @@ grep '^ssh' /etc/services > /root/ssh-services.txt
 Put the number of lines in `/etc/passwd` whose shell is `/bin/bash` into `/root/bash-users.txt` (just the number).
 
 > `grep -c` counts, or `grep ... | wc -l`. `$` anchors the end.
+
+```hint
+Anchor the shell at the end of the line, then count the matching lines: grep has an option for that, or pipe to `wc`.
+```
 
 ```check
 [ "$(tr -d '[:space:]' < /root/bash-users.txt)" = "$(grep -c '/bin/bash$' /etc/passwd)" ]

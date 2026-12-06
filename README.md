@@ -130,8 +130,9 @@ A lesson is a Markdown file in `lessons/`. The format is in cnotes's
 [docs/COURSES.md](https://github.com/rlaroseII/cnotes/blob/main/docs/COURSES.md).
 In short: `## ` headings are steps; a `check` block is a script that exits
 0 when the step is done (run as root on server); a `solution` block is how
-it is done, for `--verify` and the Solutions notes; `> ` lines are reading
-that stays in the lesson's note.
+it is done, for `--verify` and the Solutions notes; a `hint` block is the
+nudge `h` shows first, short of the answer; `> ` lines are reading that
+stays in the lesson's note.
 
 Every check tests the end state, not the commands used, and every lesson
 that changes storage, networking or services ends with a reboot.

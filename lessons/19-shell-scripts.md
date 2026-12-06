@@ -20,6 +20,10 @@ it with arguments of their own.
 ## Greet, or say how
 Write `/usr/local/bin/greet`: with one argument it prints `Hello, NAME` (the argument); with none it prints `usage: greet NAME` to stderr and exits with status 2.
 
+```hint
+`$#` is how many arguments; `[ $# -lt 1 ]` tests it. `>&2` sends a line to stderr; `exit N` sets the status. chmod +x.
+```
+
 ```check
 f=/usr/local/bin/greet
 [ -x $f ] && [ "$($f Rick 2>/dev/null)" = 'Hello, Rick' ] && [ "$($f 'Ann Lee' 2>/dev/null)" = 'Hello, Ann Lee' ] &&
@@ -44,6 +48,10 @@ Write `/usr/local/bin/bash-users`: it prints the name of each user in `/etc/pass
 > Two ways: `while IFS=: read -r name _ _ _ _ _ shell; do ...; done <
 > /etc/passwd`, or a `for` over `$(awk -F: ... /etc/passwd)`.
 
+```hint
+`/etc/passwd` has seven fields split by `:`. `while IFS=: read -r ...` splits a line into variables; awk -F: is another way.
+```
+
 ```check
 f=/usr/local/bin/bash-users
 [ -x $f ] && [ "$($f)" = "$(awk -F: '$7 == "/bin/bash" { print $1 }' /etc/passwd)" ]
@@ -67,6 +75,10 @@ Write `/usr/local/bin/count-files`: for each argument, it prints `ARG: N` where 
 > `for d in "$@"; do ... done`, and `n=$(find "$d" -maxdepth 1 -type f
 > | wc -l)` puts a command's output in a variable. Keep a variable for
 > the exit status and `exit "$rc"` at the end.
+
+```hint
+`for d in "$@"` loops over the arguments; `[ -d "$d" ]` tests for a folder; `$(command)` puts output in a variable; find has a depth option.
+```
 
 ```check
 f=/usr/local/bin/count-files

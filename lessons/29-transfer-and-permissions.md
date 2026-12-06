@@ -30,6 +30,10 @@ As root on server, copy the folder `/srv/reports` and its files to infra, as `/h
 > student@infra:`), password `student`. The copy lands in the login's
 > home, owned by that login.
 
+```hint
+`scp -r` copies a folder over ssh (`rsync -a` is another way). Log in as student there, so the files are student's.
+```
+
 ```check
 printf '#!/bin/sh\necho student\n' > /root/.lab-pw-check && chmod 700 /root/.lab-pw-check
 r=$(SSH_ASKPASS=/root/.lab-pw-check SSH_ASKPASS_REQUIRE=force ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=5 \
@@ -51,6 +55,10 @@ Make `/srv/team` a folder where the members of the group `team` (ana and ben) ca
 > files take the folder's group), and the file: `chmod 660`. Test as
 > them: `su - ana -c 'touch /srv/team/x'`. On the exam, read the error,
 > then `ls -ld` every folder of the path: a user needs x on each.
+
+```hint
+The folder's group, then its mode: one extra bit (the setgid bit) makes new files take the folder's group. The file needs the group's read and write too. Test with `su - ana -c '...'`.
+```
 
 ```check
 [ "$(stat -c '%G %a' /srv/team)" = 'team 2770' ] &&

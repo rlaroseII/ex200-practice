@@ -24,6 +24,10 @@ sed -i 's/^SELINUX=.*/SELINUX=permissive/' /etc/selinux/config
 ## Enforcing now
 Make SELinux enforcing, now.
 
+```hint
+`getenforce` says the mode; its partner changes it until the next boot.
+```
+
 ```check
 [ "$(getenforce)" = Enforcing ]
 ```
@@ -35,6 +39,10 @@ setenforce 1
 ## Enforcing at boot
 Make it enforcing at boot too.
 
+```hint
+The mode at boot is in a file under /etc/selinux. (A kernel argument can override it too: `grubby --info=ALL`.)
+```
+
 ```check
 grep -Eq '^SELINUX=enforcing[[:space:]]*$' /etc/selinux/config
 ```
@@ -45,6 +53,10 @@ sed -i 's/^SELINUX=.*/SELINUX=enforcing/' /etc/selinux/config
 
 ## After a reboot
 Reboot server. It should come back enforcing.
+
+```hint
+Check that file once more, then reboot.
+```
 
 ```check rebooted
 [ "$(getenforce)" = Enforcing ] && ! grep -qw 'selinux=0' /proc/cmdline

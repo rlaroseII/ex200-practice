@@ -12,6 +12,10 @@ volumes from it (logical volumes) that can grow later.
 ## A physical volume
 Make `/dev/vdc` (the whole disk) an LVM physical volume.
 
+```hint
+LVM's commands start with what they make: pv, vg, lv. `pvs` lists physical volumes.
+```
+
 ```check
 pvs /dev/vdc >/dev/null 2>&1
 ```
@@ -24,6 +28,10 @@ pvcreate /dev/vdc
 Make the volume group `vg_data` from `/dev/vdc`, with physical extents of 16 MiB.
 
 > `vgcreate -s 16M vg_data /dev/vdc`. `vgdisplay vg_data` shows "PE Size".
+
+```hint
+`vgcreate` takes the extent size as an option. `vgdisplay` shows PE Size.
+```
 
 ```check
 [ "$(vgs --noheadings --units m -o vg_extent_size vg_data | tr -d ' ')" = 16.00m ]
@@ -39,6 +47,10 @@ Make the logical volume `lv_data` in `vg_data`, 50 extents in size.
 > `lvcreate -l 50 -n lv_data vg_data`: `-l` counts extents, `-L` sizes.
 > 50 extents of 16 MiB is 800 MiB.
 
+```hint
+`lvcreate` has one option for a size in extents and another for a size in MiB or GiB.
+```
+
 ```check
 [ "$(lvs --noheadings --units m -o lv_size vg_data/lv_data | tr -d ' ')" = 800.00m ]
 ```
@@ -49,6 +61,10 @@ lvcreate -y -l 50 -n lv_data vg_data
 
 ## ext4, mounted for good
 Make an ext4 file system on it, and mount it at `/mnt/lvdata` from `/etc/fstab` (by its `/dev/vg_data/lv_data` name or by UUID), mounted now.
+
+```hint
+A logical volume is a device like a partition: `/dev/VG/LV`. Make the file system, then the folder, then the fstab line.
+```
 
 ```check
 findmnt -rno SOURCE,FSTYPE /mnt/lvdata | grep -qx '/dev/mapper/vg_data-lv_data ext4' &&
@@ -65,6 +81,10 @@ mount /mnt/lvdata
 
 ## After a reboot
 Reboot server. When it is back, `/mnt/lvdata` should be mounted by itself.
+
+```hint
+fstab again: what is not there is not mounted after a reboot. `mount -a` first.
+```
 
 ```check rebooted
 findmnt -rno SOURCE /mnt/lvdata | grep -qx /dev/mapper/vg_data-lv_data

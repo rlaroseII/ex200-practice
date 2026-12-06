@@ -25,6 +25,10 @@ systemctl restart httpd 2>/dev/null || true
 ## Label the port
 Label TCP port 82 `http_port_t`.
 
+```hint
+`semanage port -l | grep http` lists which ports Apache may use; `semanage port -a` adds one, with a type and a protocol.
+```
+
 ```check
 semanage port -l | awk '$1 == "http_port_t" && $2 == "tcp"' | grep -qE '(^|[ ,])82(,|$| )'
 ```
@@ -35,6 +39,10 @@ semanage port -a -t http_port_t -p tcp 82
 
 ## Running, and at boot
 Start Apache, and have it start at boot. `curl localhost:82` should show the page.
+
+```hint
+One systemctl command starts a service and enables it. `systemctl status httpd` shows why it failed, if it does.
+```
 
 ```check
 systemctl is-active -q httpd && systemctl is-enabled -q httpd &&
@@ -49,6 +57,10 @@ systemctl restart httpd
 ## From infra
 Open TCP port 82 in the firewall, now and permanently, so infra can see the page.
 
+```hint
+A port in the firewall: NUMBER/PROTOCOL, both sets of rules.
+```
+
 ```check host=infra
 curl -s --max-time 5 http://server:82/ | grep -q 'port 82 works'
 ```
@@ -60,6 +72,10 @@ firewall-cmd -q --reload
 
 ## After a reboot
 Reboot server. Apache should be up on 82 and the port still open.
+
+```hint
+The port label and the firewall rule are both permanent if you made them so; the service must be enabled.
+```
 
 ```check rebooted
 systemctl is-active -q httpd && firewall-cmd -q --query-port=82/tcp &&

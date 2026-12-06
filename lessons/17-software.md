@@ -30,6 +30,10 @@ Make dnf use the repository at `http://infra.lab.example/repo`, with the id `lab
 > in `/etc/yum.repos.d/labrepo.repo`. `dnf repolist` lists it;
 > `dnf repoinfo labrepo` shows whether dnf can read it.
 
+```hint
+dnf reads `*.repo` files in `/etc/yum.repos.d/`: a [section] with an id, a name, a baseurl, and whether to check signatures.
+```
+
 ```check
 dnf -q repolist --enabled 2>/dev/null | grep -q '^labrepo[[:space:]]' &&
 dnf -q --disablerepo='*' --enablerepo=labrepo repoquery zsh 2>/dev/null | grep -q '^zsh'
@@ -41,6 +45,10 @@ printf '[labrepo]\nname=Lab repository\nbaseurl=http://infra.lab.example/repo\ne
 
 ## A package from it
 Install `zsh`.
+
+```hint
+`dnf install`. `dnf repolist` shows the repositories dnf knows.
+```
 
 ```check
 rpm -q zsh >/dev/null
@@ -58,6 +66,10 @@ Download `http://infra.lab.example/rpms/` 's package (the only file there) and i
 > FILE` says what a package file is before you install it; `rpm -qf
 > /usr/bin/tree` which package owns a file.
 
+```hint
+curl (or a browser on the exam) fetches the file; `dnf install` takes a file too, given with a path (./NAME.rpm).
+```
+
 ```check
 rpm -q tree >/dev/null && dnf -q info --installed tree 2>/dev/null | grep -Eiq '^(from repo|from_repo).*(@commandline|commandline)'
 ```
@@ -74,6 +86,10 @@ Remove `zsh`.
 
 > `dnf remove zsh`; `dnf history` lists what was done, and `dnf history
 > undo N` takes a transaction back.
+
+```hint
+dnf's opposite of install. `dnf history` lists what was done.
+```
 
 ```check
 ! rpm -q zsh >/dev/null 2>&1

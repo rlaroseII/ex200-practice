@@ -13,6 +13,10 @@ Who may run what as root lives in /etc/sudoers and the files in
 ## A group and a user
 Make the group `admins`, and the user `ops` in it (a secondary group).
 
+```hint
+`groupadd`, then `useradd` with the option for a secondary group.
+```
+
 ```check
 id -nG ops | tr ' ' '\n' | grep -qx admins
 ```
@@ -28,6 +32,10 @@ Members of `admins` may run any command as root with sudo, without a password. P
 > `visudo -f /etc/sudoers.d/admins`, with the line
 > `%admins ALL=(ALL) NOPASSWD: ALL`. `%` means a group.
 > `visudo -c` checks every file.
+
+```hint
+A sudoers rule starts with who: a group's name has a % in front. NOPASSWD: goes before the commands. `visudo -cf FILE` checks a file.
+```
 
 ```check
 visudo -c -q &&
@@ -48,6 +56,10 @@ Check it as ops would: `runuser -u ops -- sudo -n whoami` prints `root`. Then `E
 
 ## A user who may run one thing
 Let the user `harold` (make him) run only `/usr/bin/systemctl restart chronyd` as root, with sudo, with his password. Put the rule in `/etc/sudoers.d/harold`.
+
+```hint
+A rule can end with a full path and its arguments instead of ALL. `sudo -l -U harold` shows what he may run.
+```
 
 ```check
 visudo -c -q &&

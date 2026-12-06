@@ -22,6 +22,10 @@ Add Flathub as a system-wide remote named `flathub`: `https://dl.flathub.org/rep
 > (with `--show-details` for the URL). `flatpak remote-modify --disable
 > NAME` turns one off; `flatpak remote-delete NAME` removes it.
 
+```hint
+`flatpak remote-add` takes a name and the URL of a .flatpakrepo file. `flatpak remotes` lists them.
+```
+
 ```check
 flatpak remotes --system --columns=name 2>/dev/null | grep -qx flathub
 ```
@@ -37,6 +41,10 @@ Install one app from it, system-wide: `org.gnome.Calculator`, say.
 > org.gnome.Calculator` (`-y` answers yes), `flatpak list --app`.
 > `flatpak info APP` shows its runtime.
 
+```hint
+`flatpak search` finds an app's id; `flatpak install` takes the remote and the id.
+```
+
 ```check
 flatpak list --system --app --columns=application 2>/dev/null | grep -q .
 ```
@@ -49,6 +57,10 @@ flatpak install --system -y --noninteractive flathub org.gnome.Calculator >/dev/
 Uninstall it, and the runtimes nothing uses any more.
 
 > `flatpak uninstall APP`, then `flatpak uninstall --unused`.
+
+```hint
+`flatpak uninstall` removes an app; one of its options removes runtimes nothing uses.
+```
 
 ```check
 [ -z "$(flatpak list --system --app --columns=application 2>/dev/null)" ] &&

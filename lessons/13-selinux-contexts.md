@@ -34,7 +34,7 @@ systemctl restart httpd
 `curl localhost` says 403 Forbidden. Find the denial: `ausearch -m AVC -ts recent` (or `sealert -a /var/log/audit/audit.log`), and compare `ls -Zd /srv/web` with `ls -Zd /var/www/html`. Then `Enter`.
 
 ## A rule, applied
-Add a rule that labels `/srv/web` and everything in it `httpd_sys_content_t`, and apply it to the files there.
+Add a rule that labels `/srv/web` and everything in it `httpd_sys_content_t`, and apply it to the files there. Then `curl localhost` shows the page: Apache reads the files at each request, so nothing needs restarting.
 
 > `semanage fcontext -a -t httpd_sys_content_t '/srv/web(/.*)?'`, then
 > `restorecon -Rv /srv/web`. `man semanage-fcontext` has this example at
@@ -45,31 +45,16 @@ Add a rule that labels `/srv/web` and everything in it `httpd_sys_content_t`, an
 ```
 
 ```check
-# why: /srv/web is not labelled httpd_sys_content_t by a rule (restorecon would still change something)
+# why: /srv/web is not labelled httpd_sys_content_t by a rule (restorecon would still change something), or the page is not served
 [ "$(stat -c %C /srv/web/index.html | cut -d: -f3)" = httpd_sys_content_t ] &&
 [ "$(stat -c %C /srv/web | cut -d: -f3)" = httpd_sys_content_t ] &&
-[ -z "$(restorecon -Rnv /srv/web)" ]
+[ -z "$(restorecon -Rnv /srv/web)" ] &&
+curl -s --max-time 5 http://localhost/ | grep -q 'web from srv'
 ```
 
 ```solution
 semanage fcontext -a -t httpd_sys_content_t '/srv/web(/.*)?'
 restorecon -R /srv/web
-```
-
-## The page, here
-`curl localhost` should now show the page.
-
-```hint
-If the labels are right, Apache may only need to read the files again. `journalctl -u httpd` and `ausearch -m avc` say what it was refused.
-```
-
-```check
-# why: http://localhost/ does not serve the page yet (Apache's error log, and ausearch -m avc, say why)
-curl -s --max-time 5 http://localhost/ | grep -q 'web from srv'
-```
-
-```solution
-systemctl restart httpd
 ```
 
 ## The page, from infra

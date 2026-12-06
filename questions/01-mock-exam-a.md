@@ -152,8 +152,10 @@ systemctl restart autofs
 ## Find every file owned by the user `jacques` and copy them into `/root/found` (the folder holds the copies, nothing else).
 
 ```check
-n=$(find /root/found -type f 2>/dev/null | wc -l)
-[ "$n" = 3 ] && for f in plan.txt notes.txt todo.txt; do grep -q "jacques wrote" "/root/found/$f" 2>/dev/null || exit 1; done
+# (every file he owns, by name, and nothing else: useradd made his mail spool too)
+[ -d /root/found ] &&
+[ "$(find /root/found -type f -printf '%f\n' | sort)" = "$(find / -xdev -user jacques -type f -printf '%f\n' 2>/dev/null | sort -u)" ] &&
+for f in plan.txt notes.txt todo.txt; do grep -q "jacques wrote" "/root/found/$f" 2>/dev/null || exit 1; done
 ```
 
 ```solution

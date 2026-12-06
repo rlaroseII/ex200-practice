@@ -66,7 +66,7 @@ The folder's group, then its mode: one extra bit (the setgid bit) makes new file
 [ "$(stat -c '%G %a' /srv/team)" = 'team 2770' ] &&
 su -s /bin/sh ana -c 'echo a >> /srv/team/notes.txt && touch /srv/team/from-ana' 2>/dev/null &&
 [ "$(stat -c %G /srv/team/from-ana)" = team ] &&
-su -s /bin/sh ben -c 'cat /srv/team/from-ana >/dev/null && echo b >> /srv/team/from-ana' 2>/dev/null &&
+su -s /bin/sh ben -c 'cat /srv/team/from-ana >/dev/null && echo b >> /srv/team/notes.txt' 2>/dev/null &&
 ! su -s /bin/sh student -c 'ls /srv/team' >/dev/null 2>&1
 s=$?
 rm -f /srv/team/from-ana

@@ -11,7 +11,7 @@ refused: the files carry the wrong SELinux type. Fix the label so it
 survives a relabel, and open the firewall so infra can see the page.
 
 ```setup
-dnf -y -q install httpd >/dev/null
+rpm -q httpd >/dev/null || dnf -y -q install httpd >/dev/null
 mkdir -p /srv/web
 echo "web from srv" > /srv/web/index.html
 cat > /etc/httpd/conf.d/srv-web.conf <<'X'

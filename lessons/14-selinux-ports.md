@@ -11,7 +11,7 @@ will not start: SELinux lets the web server bind only to ports labelled
 `http_port_t`. Get the page served on port 82, to infra, at every boot.
 
 ```setup
-dnf -y -q install httpd >/dev/null
+rpm -q httpd >/dev/null || dnf -y -q install httpd >/dev/null
 sed -i 's/^Listen .*/Listen 82/' /etc/httpd/conf/httpd.conf
 echo "port 82 works" > /var/www/html/index.html
 systemctl enable -q httpd

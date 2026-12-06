@@ -9,7 +9,8 @@ lab: clean
 The exam's machines have no Internet: their packages come from a
 repository on the exam network, and the task says where. Here that is
 infra: a repository at `http://infra.lab.example/repo`, and a package file
-in `http://infra.lab.example/rpms/`.
+in `http://infra.lab.example/rpms/`. Like the exam's, server starts with
+no repositories enabled: `dnf repolist` shows none.
 
 > A repository is a folder of packages plus `repodata/` (made by
 > `createrepo_c`). dnf learns of it from a file in `/etc/yum.repos.d/`

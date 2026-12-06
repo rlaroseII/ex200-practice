@@ -7,7 +7,7 @@ grep -q 'infra.lab.example' /etc/hosts ||
     printf '192.168.150.20 infra.lab.example infra\n192.168.150.10 server.lab.example server\n' >> /etc/hosts
 dnf -y -q install man-pages man-db bash-completion tar bzip2 firewalld \
     policycoreutils-python-utils setroubleshoot-server tuned at cronie chrony \
-    nfs-utils autofs dosfstools xfsprogs flatpak rsync >/dev/null
+    nfs-utils autofs dosfstools xfsprogs lvm2 httpd flatpak rsync >/dev/null
 # as on the exam's machines: SELinux enforcing, firewalld and the usual
 # services running
 systemctl enable --now firewalld tuned atd crond
@@ -29,3 +29,11 @@ for dev in $(nmcli -g DEVICE,TYPE device | awk -F: '$2 == "ethernet" { print $1 
     nmcli general reload conf >/dev/null 2>&1 || true
     break
 done
+# as on the exam: no repositories of its own. Every package a lesson needs
+# is installed above; a lesson configures infra's repository, and nothing
+# then waits on the Internet (dnf would try AlmaLinux's mirrors first).
+# dnf config-manager setopt '*.enabled=1' turns them back on.
+for f in /etc/yum.repos.d/*.repo; do
+    [ -e "$f" ] && sed -i 's/^enabled=1/enabled=0/' "$f"
+done
+dnf -q clean all >/dev/null 2>&1 || true

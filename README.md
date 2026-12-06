@@ -59,7 +59,7 @@ before the set-up's `dnf install` works, and lab/up does not do that.
 
 | Machine | Address | What it is for |
 |---|---|---|
-| server | 192.168.150.10 | where you work: 2 GiB, a 20 GiB system disk, spare disks vdb (2 GiB), vdc (2 GiB), vdd (1 GiB); a second network card, unconfigured; SELinux enforcing and firewalld running, as on the exam |
+| server | 192.168.150.10 | where you work: 2 GiB, a 20 GiB system disk, spare disks vdb (2 GiB), vdc (2 GiB), vdd (1 GiB); a second network card, unconfigured; SELinux enforcing, firewalld running and no repositories enabled, as on the exam |
 | infra | 192.168.150.20 | what server uses: NFS exports (/exports/shared, /exports/home), a time source, a package repository (`http://infra.lab.example/repo`) and a package file (`/rpms`); accepts passwords over ssh; 1 GiB |
 
 Logins: `student` / `student` (sudo without a password), `root` / `redhat`.

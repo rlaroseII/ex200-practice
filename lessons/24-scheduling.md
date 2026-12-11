@@ -6,16 +6,24 @@ lab: clean
 ---
 # at, cron and timers
 
-Three ways to run something later: `at` once, cron on a schedule, and a
-systemd timer on a schedule with a service's logging, dependencies and
-`systemctl list-timers`.
+Three ways to run something later. `at` runs a command once, at a given
+time. cron runs commands on a repeating schedule, from a table per user. A
+systemd timer also runs on a schedule, but runs a service, so it gets the
+service's logging in the journal, its dependencies, and `systemctl
+list-timers` to see when it runs next. The exam can ask for any of the
+three.
 
 ## Once, tonight
-Make an at job that runs `date > /root/at-ran` at 23:45 today.
+Make an at job that runs `date > /root/at-ran` at 23:45 today. at suits one-off jobs: a change to make after hours, a reboot at night. Check it yourself: `atq` lists a job for 23:45, and `at -c NUMBER | tail -3` shows the command.
 
-> `at 23:45`, the command, Ctrl-d. `atq` lists jobs, `at -c N` shows one
-> (its command at the end), `atrm N` removes it. `echo CMD | at TIME`
-> does it in one line. atd must be running.
+> `at 23:45` opens a prompt: type the command, Enter, then Ctrl-d to
+> save the job. In one line: `echo 'date > /root/at-ran' | at 23:45`.
+> Times like `now + 2 hours`, `noon tomorrow` and `23:45 2027-01-31`
+> work too.
+>
+> `atq` lists waiting jobs with their numbers, `at -c N` shows one (its
+> command is at the end), and `atrm N` removes it. The atd service must
+> be running for jobs to run.
 
 ```hint
 `at TIME` reads the commands to run from its input; `atq` lists jobs and `at -c N` shows one.
@@ -34,12 +42,21 @@ echo 'date > /root/at-ran' | at 23:45 2>/dev/null
 ```
 
 ## A cron job for a user
-As the user `student`, run `logger lab-cron` every 2 minutes, from 9:00 to 17:59, Monday to Friday.
+As the user `student`, run `logger lab-cron` every 2 minutes, from 9:00 to 17:59, Monday to Friday. A user's cron jobs run as that user, so this belongs in student's crontab, not root's. Check it yourself: `crontab -l -u student` shows the line.
 
-> `crontab -e -u student` (root editing another user's crontab). The five
-> fields: minute, hour, day of month, month, day of week: `*/2 9-17 * *
-> 1-5`. `crontab -l -u student` lists it. `man 5 crontab` has the
-> syntax. A file in /etc/cron.d needs a sixth field, the user.
+> `crontab -e -u student` opens student's crontab in an editor (root may
+> edit any user's; a user runs `crontab -e` for their own). A line is
+> five time fields, then the command:
+>
+> ```
+> */2 9-17 * * 1-5 logger lab-cron
+> ```
+>
+> The fields are minute, hour, day of the month, month, and day of the
+> week (0 or 7 is Sunday). `*/2` is every second value, `9-17` the hours
+> 9 to 17 (so up to 17:59), `1-5` Monday to Friday. `man 5 crontab` has
+> the full syntax. A file in `/etc/cron.d/` needs a sixth field, the
+> user, before the command.
 
 ```hint
 `crontab -e -u USER` edits a user's crontab. Five fields: minute, hour, day of month, month, day of week; `*/2` and ranges work (`man 5 crontab`).
@@ -56,15 +73,37 @@ crontab -l -u student 2>/dev/null | awk '$1 == "*/2" && $2 == "9-17" && $3 == "*
 ```
 
 ## A timer
-Make a systemd timer `lab-clean.timer` that runs `lab-clean.service` every day at 02:00; the service deletes the files in `/var/tmp` whose names end in `.lab`. The timer is running now and starts at boot.
+Make a systemd timer, `lab-clean.timer`, that runs `lab-clean.service` every day at 02:00; the service deletes the files in `/var/tmp` whose names end in `.lab`. The timer should be running now and start at boot. A timer and its service are two unit files with the same name. Check it yourself: `systemctl list-timers lab-clean.timer` shows the next run at 02:00.
 
-> The service: `/etc/systemd/system/lab-clean.service` with `[Service]`,
-> `Type=oneshot` and `ExecStart=/usr/bin/find /var/tmp -name '*.lab'
-> -delete`. The timer, same name with `.timer`: `[Timer]` with
-> `OnCalendar=*-*-* 02:00:00` and `[Install]` with
-> `WantedBy=timers.target`. Then `systemctl daemon-reload` and
-> `systemctl enable --now lab-clean.timer` (the timer, not the service).
-> `systemd-analyze calendar '*-*-* 02:00'` checks a time expression.
+> The service, `/etc/systemd/system/lab-clean.service`:
+>
+> ```
+> [Unit]
+> Description=Remove .lab files from /var/tmp
+>
+> [Service]
+> Type=oneshot
+> ExecStart=/usr/bin/find /var/tmp -name '*.lab' -delete
+> ```
+>
+> The timer, `/etc/systemd/system/lab-clean.timer`:
+>
+> ```
+> [Unit]
+> Description=Daily .lab clean-up
+>
+> [Timer]
+> OnCalendar=*-*-* 02:00:00
+>
+> [Install]
+> WantedBy=timers.target
+> ```
+>
+> Then `systemctl daemon-reload` and `systemctl enable --now
+> lab-clean.timer`: enable the timer, not the service. `systemd-analyze
+> calendar '*-*-* 02:00'` checks a time expression and shows when it
+> next matches. `systemctl start lab-clean.service` runs the job once,
+> to test it.
 
 ```hint
 Two units with the same name: a .service (Type=oneshot, ExecStart=) and a .timer (OnCalendar=, WantedBy=timers.target). Enable the timer, not the service. `systemd-analyze calendar` tests a time.

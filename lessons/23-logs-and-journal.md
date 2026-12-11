@@ -6,10 +6,12 @@ lab: clean
 ---
 # Logs and the journal
 
-systemd's journal collects what every service, the kernel and `logger`
-write. Unless `/var/log/journal` exists (or journald is told
-`Storage=persistent`), it lives in /run and is gone at each reboot. Some
-services also write files in /var/log.
+systemd's journal collects what every service, the kernel and programs
+using `logger` write, with the time, the unit and the priority of each
+message. Unless `/var/log/journal` exists, or journald is set to
+`Storage=persistent`, the journal is kept in /run, in memory, and is lost
+at every reboot. Some services also write their own files in /var/log. On
+the exam you search the journal to find something, and make it persistent.
 
 ```setup
 rm -rf /var/log/journal
@@ -21,13 +23,19 @@ echo "$code" > /var/lib/lab/door-code
 logger -t lab-door -p auth.warning "the door code is now $code"
 ```
 
-> `journalctl -u sshd` (a unit), `-p err` (that priority and worse), `-b`
-> (this boot; `-b -1` the one before), `--since "10 min ago"`, `-f`
-> (follow), `-t TAG` (what was logged with that tag), `-o verbose` (every
-> field). `journalctl --list-boots` lists the boots it has.
+> `journalctl -u sshd` shows one unit's messages; `-p err` that priority
+> and worse; `-b` this boot (`-b -1` the one before); `--since "10 min
+> ago"` a time window; `-f` follows new messages as they come; `-t TAG`
+> what was logged with that tag (logger's `-t`); `-o verbose` every
+> field. `journalctl --list-boots` lists the boots the journal holds.
 
 ## Find it in the journal
-A program tagged `lab-door` logged a door code on server. Put the code, the number alone, in `/root/door-code`.
+A program tagged `lab-door` has logged a door code on server. Find it in the journal and put the code, the number alone, into `/root/door-code`. Searching by tag, unit or time is quicker than scrolling through everything. Check it yourself: `cat /root/door-code` shows only the number.
+
+> `journalctl -t lab-door` shows only that tag's messages. To keep just
+> the number, look at the message, then write it with `echo`; or cut it
+> out with `grep -o '[0-9]\+'`. `journalctl` pages its output with
+> `less`; `--no-pager` prints it all at once, for pipes.
 
 ```hint
 journalctl can filter by the tag (identifier) a program logged with. `-o cat` shows the messages alone.
@@ -43,12 +51,26 @@ journalctl -t lab-door -o cat | grep -o '[0-9]*$' | tail -n 1 > /root/door-code
 ```
 
 ## Keep the journal
-Make the journal kept across reboots.
+Make the journal persistent, so it is kept across reboots. Without it, the messages from before a crash are gone after the reboot, which is exactly when you need them. Check it yourself: `ls /var/log/journal` shows a folder named by the machine ID.
 
-> `mkdir /var/log/journal` and restart (or `journalctl --flush`)
-> systemd-journald; or `Storage=persistent` in a file in
-> `/etc/systemd/journald.conf.d/`. Files there are read after
-> journald.conf and win.
+> Two ways. Make the folder, and journald uses it from its next start:
+>
+> ```
+> mkdir -p /var/log/journal
+> systemctl restart systemd-journald
+> ```
+>
+> (`journalctl --flush` moves what is in /run there.) Or set it
+> explicitly, in a file of your own in `/etc/systemd/journald.conf.d/`
+> ending in `.conf`:
+>
+> ```
+> [Journal]
+> Storage=persistent
+> ```
+>
+> then restart systemd-journald. Files in that folder are read after
+> journald.conf and win over it.
 
 ```hint
 journald keeps the journal on disk if a certain folder exists, or if its config says Storage=persistent.
@@ -66,7 +88,10 @@ journalctl --flush
 ```
 
 ## After a reboot
-Reboot server. When it is back, the journal should still have the boot before it.
+Reboot server. When it is back, the journal should still have the boot before this one. Check it yourself: `journalctl --list-boots` lists at least two boots, and `journalctl -b -1` shows the previous one.
+
+> With a volatile journal, `--list-boots` would show only the current
+> boot.
 
 ```hint
 `journalctl --list-boots` will list two boots once the journal is kept.

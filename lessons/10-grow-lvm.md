@@ -6,9 +6,13 @@ lab: clean
 ---
 # Grow a volume, keep its data
 
-Server starts this lesson with `vg_data` on `/dev/vdc` and a 400 MiB
-`lv_data`, ext4, mounted at `/mnt/lvdata`, with a file in it. Grow it
-without unmounting it and without losing the file.
+Server starts this lesson with the volume group `vg_data` on `/dev/vdc`,
+and in it a 400 MiB logical volume `lv_data`, formatted ext4, mounted at
+`/mnt/lvdata` from fstab, with a file in it. The task: give it more room
+without unmounting it and without losing the file, first from free space
+in the group, then from a disk added to the group. Growing a volume is two
+jobs, the volume and the file system on it, and forgetting the second is
+the classic mistake.
 
 ```setup
 pvcreate -q /dev/vdc
@@ -24,11 +28,20 @@ sha256sum /mnt/lvdata/keep.txt > /root/.keep.sum
 ```
 
 ## Grow it to 1200 MiB
-Grow `lv_data` to 1200 MiB, and its file system with it, while it stays mounted.
+Grow `lv_data` to 1200 MiB, and its file system with it, while it stays mounted. Check it yourself: `lvs vg_data` shows 1.17g (1200 MiB), and `df -h /mnt/lvdata` shows about the same; if df still shows the old size, the file system was not grown.
 
-> `lvextend -r -L 1200M vg_data/lv_data`: `-r` grows the file system
-> too (resize2fs for ext4, xfs_growfs for XFS). Forget `-r` and `df`
-> still shows the old size.
+> `lvextend` grows the volume; `-r` (resize) grows the file system on it
+> in the same command, with `resize2fs` for ext4 or `xfs_growfs` for
+> XFS:
+>
+> ```
+> lvextend -r -L 1200M vg_data/lv_data
+> ```
+>
+> `-L 1200M` means "to 1200 MiB"; `-L +800M` would mean "by 800 MiB
+> more". If you forgot `-r`, `resize2fs /dev/vg_data/lv_data` (ext4) or
+> `xfs_growfs /mnt/lvdata` (XFS, by its mount point) does the second
+> half.
 
 ```hint
 `lvextend` grows the volume; one of its options grows the file system in the same command.
@@ -46,9 +59,12 @@ lvextend -r -L 1200M vg_data/lv_data
 ```
 
 ## Another disk in the group
-Add `/dev/vdd` to `vg_data`.
+Add the disk `/dev/vdd` to `vg_data`. When a group runs out of space, a new disk extends it, and every volume in it can then grow into the new space. Check it yourself: `vgs vg_data` shows #PV 2 and more free space.
 
-> `vgextend vg_data /dev/vdd` (it makes vdd a physical volume first).
+> `vgextend vg_data /dev/vdd` adds the disk; it makes it a physical
+> volume first if it is not one yet. `pvs` shows which group each
+> physical volume belongs to. `vgreduce` takes one out again, once
+> nothing is on it (`pvmove` moves data off it first).
 
 ```hint
 A disk joins a group with the vg command that extends it (it makes the physical volume if needed).
@@ -64,9 +80,16 @@ vgextend vg_data /dev/vdd
 ```
 
 ## All of it
-Grow `lv_data` to use every free extent in `vg_data`, its file system too.
+Grow `lv_data` to use every free extent left in `vg_data`, its file system too. When a task says "all the remaining space", count extents rather than guessing a size. Check it yourself: `vgs vg_data` shows VFree 0, and `df -h /mnt/lvdata` shows the larger size.
 
-> `lvextend -r -l +100%FREE vg_data/lv_data`.
+> `-l +100%FREE` adds all of the group's free extents:
+>
+> ```
+> lvextend -r -l +100%FREE vg_data/lv_data
+> ```
+>
+> Note the `+`: `-l 100%FREE` without it would ask for a size equal to
+> the free space, which is smaller than the volume already is.
 
 ```hint
 `lvextend -l` takes extents, and percentages of what is free too.
@@ -84,7 +107,11 @@ lvextend -r -l +100%FREE vg_data/lv_data
 ```
 
 ## After a reboot
-Reboot server. The volume should be mounted, its size kept, and `keep.txt` unchanged.
+Reboot server. When it is back, the volume should be mounted, its new size kept, and `keep.txt` unchanged. Growing in place never touches the data already there. Check it yourself: `df -h /mnt/lvdata` and `cat /mnt/lvdata/keep.txt`.
+
+> The size of a volume and its file system is stored on disk, so a
+> reboot cannot undo it; what the reboot tests is that fstab still
+> mounts it.
 
 ```hint
 Nothing new to do: check `lvs` and `df -h /mnt/lvdata` before you reboot.

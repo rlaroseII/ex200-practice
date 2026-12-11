@@ -6,13 +6,26 @@ lab: clean
 ---
 # Password aging
 
-`chage` changes one account's aging; `/etc/login.defs` sets what new
-accounts get.
+Password aging decides how long a password may be used, and when an
+account stops working altogether. `chage` changes it for one account that
+exists; `/etc/login.defs` holds the defaults that every account made
+afterwards receives. The exam asks for both, and graders check the exact
+numbers in /etc/shadow.
 
 ## Every 90 days
-Make the user `kate`, and set her password to be changed every 90 days at most.
+Make the user `kate`, and set her password to be changed at least every 90 days (a maximum password age of 90). Check it yourself: `chage -l kate` shows "Maximum number of days between password change : 90".
 
-> `chage -M DAYS USER`; `chage -l USER` shows it.
+> `chage -l NAME` lists an account's aging settings in words, and is the
+> quickest way to see which option sets what. The options:
+>
+> - `-M DAYS`: the maximum age; after that the password must be
+>   changed.
+> - `-m DAYS`: the minimum age, before which it may not be changed
+>   again.
+> - `-W DAYS`: how many days of warning before it expires.
+> - `-I DAYS`: how long after it expires the account still works.
+>
+> So: `useradd kate`, then `chage -M 90 kate`.
 
 ```hint
 Password aging is `chage`. `chage -l NAME` lists the settings and names each one.
@@ -29,9 +42,14 @@ chage -M 90 kate
 ```
 
 ## An account that ends
-Make `kate`'s account expire on 2027-12-31.
+Make `kate`'s whole account expire on 2027-12-31: after that date she cannot log in at all, whatever her password. This is how a contractor's access is given an end date. Check it yourself: `chage -l kate` shows "Account expires : Dec 31, 2027".
 
-> `chage -E YYYY-MM-DD USER`. In /etc/shadow it is kept as days since 1970.
+> `chage -E YYYY-MM-DD NAME` sets the account's expiry date (`-E -1`
+> removes it). This is separate from the password's age: an expired
+> password can be changed at login, an expired account cannot be used.
+>
+> In /etc/shadow the date is kept as a number of days since 1970-01-01,
+> which is why `chage -l` is the readable way to check it.
 
 ```hint
 chage sets the account's expiry date (as YYYY-MM-DD) with its own option, apart from the password's.
@@ -47,9 +65,12 @@ chage -E 2027-12-31 kate
 ```
 
 ## A change at the next login
-Make `kate` change her password the next time she logs in.
+Make `kate` change her password the next time she logs in. Admins do this after setting a temporary password, so that only the user knows the real one. Check it yourself: `chage -l kate` shows "Last password change : password must be changed".
 
-> `chage -d 0 USER`: the last change "on day 0" means it is due now.
+> The trick is the date of the last change: set it to day 0 (1970) and
+> the password is long overdue, so the system insists on a new one at
+> login. `chage -d 0 kate` does it, and so does `passwd -e kate`
+> (expire).
 
 ```hint
 A password last changed on day 0 must be changed at once. chage, or one option of `passwd`.
@@ -65,10 +86,15 @@ chage -d 0 kate
 ```
 
 ## For every new user
-New users from now on get passwords that must change every 60 days. Then make the user `newbie`, who should have it.
+Make every user created from now on get a password that must change every 60 days, then make the user `newbie`, who should have it. The defaults apply only when an account is made, which is why the order matters. Check it yourself: `chage -l newbie` shows 60 as the maximum.
 
-> PASS_MAX_DAYS in /etc/login.defs; it applies when useradd makes the
-> account, not to accounts already there.
+> `/etc/login.defs` holds the defaults `useradd` uses: `PASS_MAX_DAYS`,
+> `PASS_MIN_DAYS`, `PASS_WARN_AGE`, the UID ranges, whether to make a
+> home folder. Edit the `PASS_MAX_DAYS` line (usually there already, set
+> to 99999), then make the user.
+>
+> Changing login.defs does not touch accounts that already exist: kate
+> keeps her 90. For those, use `chage` on each.
 
 ```hint
 The defaults for new users' aging are in `/etc/login.defs`. Change it, then make the user: it only applies to users made after.

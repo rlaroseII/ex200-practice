@@ -37,7 +37,11 @@ screen, for when ssh cannot reach it.
   what to do; `$` opens a shell on the lesson's machine beside the notes
   (its prompt says `student@server`), and `sudo -i` there, as on the exam.
   From a terminal of your own: `lab/ssh server` in this folder.
+- The box says the task, why it matters, and a command to check your own
+  work. The lesson's note, open beside it, explains the commands and the
+  mistakes people make: read it when the task is new to you.
 - Each step is checked every few seconds. Do it, and the box moves on.
+- `h` gives a hint without the answer; `h` again shows the solution.
 - Lessons that start from a clean machine say so; cnotes puts the machine
   back first.
 - Stuck: the Solutions folder has each step's answer. `Ctrl-T` skips.

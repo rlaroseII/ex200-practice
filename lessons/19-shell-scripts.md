@@ -7,18 +7,36 @@ lab: clean
 # Shell scripts
 
 The exam asks for small scripts: take arguments, test something, loop over
-input, use a command's output. Each script here goes in `/usr/local/bin`,
-starts with `#!/bin/bash`, and is executable (`chmod +x`); the checks run
-it with arguments of their own.
+input, use a command's output. Each script in this lesson goes in
+`/usr/local/bin`, starts with the line `#!/bin/bash`, and must be
+executable (`chmod +x`); the checks run it with arguments of their own, so
+it has to work for any input, not only the example.
 
-> `[ -d "$1" ]` is the `test` command: -f a file, -d a folder, -z an
-> empty string, `=` and `!=` for strings, -eq -lt -gt for numbers. Quote
-> variables: `"$1"` stays one argument even with spaces. `$#` is the
-> number of arguments, `"$@"` all of them. `exit 2` sets the script's
-> exit status; `echo ... >&2` writes to stderr.
+> `[ -d "$1" ]` is the `test` command: `-f` is a file, `-d` a folder,
+> `-z` an empty string, `=` and `!=` compare strings, `-eq` `-lt` `-gt`
+> compare numbers. Always quote variables: `"$1"` stays one argument
+> even when it has spaces. `$#` is the number of arguments and `"$@"`
+> all of them. `exit 2` ends the script with status 2; `echo ... >&2`
+> writes to standard error. `bash -n FILE` checks a script's syntax
+> without running it, and `bash -x FILE ARGS` shows each line as it
+> runs.
 
 ## Greet, or say how
-Write `/usr/local/bin/greet`: with one argument it prints `Hello, NAME` (the argument); with none it prints `usage: greet NAME` to stderr and exits with status 2.
+Write `/usr/local/bin/greet`: with one argument it prints `Hello, NAME` (the argument); with no argument it prints `usage: greet NAME` to standard error and exits with status 2. Printing usage and failing on bad input is what every good command does. Check it yourself: `greet ann`, then `greet; echo $?` prints the usage line and 2.
+
+> A sketch of the shape (fill it in yourself):
+>
+> ```
+> #!/bin/bash
+> if [ $# -ne 1 ]; then
+>     echo "usage: ..." >&2
+>     exit 2
+> fi
+> echo "Hello, ..."
+> ```
+>
+> `$?` holds the exit status of the last command, which is how you check
+> the script's.
 
 ```hint
 `$#` is how many arguments; `[ $# -lt 1 ]` tests it. `>&2` sends a line to stderr; `exit N` sets the status. chmod +x.
@@ -44,10 +62,21 @@ chmod 755 /usr/local/bin/greet
 ```
 
 ## Who logs in with bash
-Write `/usr/local/bin/bash-users`: it prints the name of each user in `/etc/passwd` whose shell is `/bin/bash`, one per line, in the file's order.
+Write `/usr/local/bin/bash-users`: it prints the name of each user in `/etc/passwd` whose shell is `/bin/bash`, one name per line, in the file's order. This is reading a file field by field, which comes up often. Check it yourself: its output matches `grep '/bin/bash$' /etc/passwd | cut -d: -f1`.
 
-> Two ways: `while IFS=: read -r name _ _ _ _ _ shell; do ...; done <
-> /etc/passwd`, or a `for` over `$(awk -F: ... /etc/passwd)`.
+> Two common ways. `read` with `IFS=:` splits each line on colons into
+> variables:
+>
+> ```
+> while IFS=: read -r name _ _ _ _ _ shell; do
+>     ...
+> done < /etc/passwd
+> ```
+>
+> Or a `for` loop over a command's output, `for u in $(awk -F: ...
+> /etc/passwd)`, where awk prints the first field (`$1`) of lines whose
+> seventh (`$7`) is /bin/bash. Either is fine; the first copes with
+> spaces, the second is shorter.
 
 ```hint
 `/etc/passwd` has seven fields split by `:`. `while IFS=: read -r ...` splits a line into variables; awk -F: is another way.
@@ -72,11 +101,19 @@ chmod 755 /usr/local/bin/bash-users
 ```
 
 ## Count the files
-Write `/usr/local/bin/count-files`: for each argument, it prints `ARG: N` where N is how many regular files are directly in that folder (not in folders inside it), or `ARG: not a folder` if it is not one. It exits with status 1 if any argument was not a folder, else 0.
+Write `/usr/local/bin/count-files`: for each argument it prints `ARG: N`, where N is how many regular files are directly in that folder (not in folders inside it), or `ARG: not a folder` if it is not one. It exits with status 1 if any argument was not a folder, otherwise 0. Check it yourself: `count-files /etc /nowhere; echo $?`.
 
-> `for d in "$@"; do ... done`, and `n=$(find "$d" -maxdepth 1 -type f
-> | wc -l)` puts a command's output in a variable. Keep a variable for
-> the exit status and `exit "$rc"` at the end.
+> Loop over every argument with `for d in "$@"; do ... done`. Put a
+> command's output in a variable with `$( )`:
+>
+> ```
+> n=$(find "$d" -maxdepth 1 -type f | wc -l)
+> ```
+>
+> `-maxdepth 1` keeps find in the folder itself. Keep a variable for the
+> result, set it to 1 when an argument is not a folder, and `exit "$rc"`
+> after the loop, so one bad argument does not stop the others being
+> counted.
 
 ```hint
 `for d in "$@"` loops over the arguments; `[ -d "$d" ]` tests for a folder; `$(command)` puts output in a variable; find has a depth option.

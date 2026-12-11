@@ -6,10 +6,13 @@ lab: clean
 ---
 # Copying between machines, and permission problems
 
-ssh carries files too: `scp` copies, `rsync -a` copies only what changed,
-`sftp` is interactive. infra has the user `student` (password `student`)
-and accepts passwords (the lab's infra does; the exam's machines may not). On server, `/srv/reports` has the
-quarter's reports, and a team folder that its team cannot use.
+ssh carries files too: `scp` copies them, `rsync -a` copies only what
+changed (and keeps permissions and times), and `sftp` is an interactive
+session for browsing and fetching. infra has the user `student` (password
+`student`) and accepts passwords; the lab's infra does, and the exam's
+machines may not. On server, `/srv/reports` holds the quarter's reports,
+and there is a team folder its team cannot use. You copy the first and fix
+the second.
 
 ```setup
 mkdir -p /srv/reports /srv/team
@@ -24,11 +27,16 @@ chmod 600 /srv/team/notes.txt
 ```
 
 ## To infra
-As root on server, copy the folder `/srv/reports` and its files to infra, as `/home/student/reports` (owned by student there).
+As root on server, copy the folder `/srv/reports` with its files to infra, as `/home/student/reports`, owned by student there. Copying as the remote user makes them the owner, with no extra step. Check it yourself: `ssh student@infra ls -l reports` lists the files, owned by student.
 
-> `scp -r /srv/reports student@infra:` (or `rsync -av /srv/reports
-> student@infra:`), password `student`. The copy lands in the login's
-> home, owned by that login.
+> ```
+> scp -r /srv/reports student@infra:
+> ```
+>
+> `-r` copies a folder and what is in it. The `:` with nothing after it
+> means the remote user's home folder. `rsync -av /srv/reports
+> student@infra:` does the same, and run again it copies only what
+> changed. Files arrive owned by the login you copied as.
 
 ```hint
 `scp -r` copies a folder over ssh (`rsync -a` is another way). Log in as student there, so the files are student's.
@@ -50,12 +58,22 @@ rm -f /root/.lab-pw
 ```
 
 ## A folder for a team
-Make `/srv/team` a folder where the members of the group `team` (ana and ben) can create, read and change files, others cannot enter, and new files in it belong to the group `team`. ana and ben must be able to read and change `notes.txt` too.
+Make `/srv/team` a folder where the members of the group `team` (ana and ben) can create, read and change files; others cannot even enter it; and new files in it belong to the group `team`. ana and ben must be able to read and change the existing `notes.txt` too. This is the standard shared-folder pattern. Check it yourself: `ls -ld /srv/team` shows `drwxrws---` and group team, and `su - ana -c 'touch /srv/team/x'` works.
 
-> `chgrp -R team /srv/team`, `chmod 2770 /srv/team` (2 is setgid: new
-> files take the folder's group), and the file: `chmod 660`. Test as
-> them: `su - ana -c 'touch /srv/team/x'`. On the exam, read the error,
-> then `ls -ld` every folder of the path: a user needs x on each.
+> Three parts. The group owns the folder and what is in it: `chgrp -R
+> team /srv/team`. The folder's mode is 2770: rwx for the owner and the
+> group, nothing for others, and the 2 sets the setgid bit, which makes
+> new files take the folder's group instead of their creator's:
+>
+> ```
+> chmod 2770 /srv/team
+> chmod 660 /srv/team/notes.txt
+> ```
+>
+> Test as the users themselves: `su - ana -c 'echo hi >>
+> /srv/team/notes.txt'`. When access is denied on the exam, read the
+> error, then `ls -ld` each folder along the path: a user needs `x` on
+> every folder to reach a file in it.
 
 ```hint
 The folder's group, then its mode: one extra bit (the setgid bit) makes new files take the folder's group. The file needs the group's read and write too. Test with `su - ana -c '...'`.

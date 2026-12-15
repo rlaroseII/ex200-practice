@@ -45,6 +45,7 @@ echo 'keep me' > /mnt/old/keep.txt
 ## The second network card (its name is in /etc/lab-nic2): a connection `lab2` with `10.150.2.10/24` set by hand, up now and at boot.
 
 ```check
+# why: the connection lab2 is not up with 10.150.2.10/24 by hand, or does not start at boot
 d=$(cat /etc/lab-nic2)
 [ "$(nmcli -g connection.interface-name,ipv4.method connection show lab2 2>/dev/null | tr '\n' ' ')" = "$d manual " ] &&
 ip -4 -o addr show dev "$d" | grep -q ' 10\.150\.2\.10/24 '
@@ -58,6 +59,7 @@ nmcli connection up lab2 >/dev/null
 ## server's hostname is `node1.lab.example`.
 
 ```check
+# why: the static hostname is not node1.lab.example
 [ "$(hostname)" = node1.lab.example ] && [ "$(cat /etc/hostname)" = node1.lab.example ]
 ```
 
@@ -68,6 +70,7 @@ hostnamectl hostname node1.lab.example
 ## dnf uses the repository `http://infra.lab.example/repo` (id `labrepo`, no signature check), and `zsh` is installed.
 
 ```check
+# why: dnf has no repository labrepo at http://infra.lab.example/repo without gpgcheck, or zsh is not installed
 dnf -q repolist --enabled 2>/dev/null | grep -q '^labrepo[[:space:]]' &&
 dnf -q --disablerepo='*' --enablerepo=labrepo repoquery zsh 2>/dev/null | grep -q '^zsh' && rpm -q zsh >/dev/null
 ```
@@ -80,6 +83,7 @@ dnf -y -q install zsh
 ## A group `sysadms`; users `natasha` and `harry` with `sysadms` as a secondary group; a user `sarah` with no interactive shell, not in `sysadms`. All three have the password `Practice-2026`.
 
 ```check
+# why: the group sysadms and users natasha, harry (in it) and sarah (nologin, not in it) are not all there with their password
 pw() { h=$(getent shadow "$1" | cut -d: -f2); python3 -W ignore -c 'import crypt, sys; sys.exit(crypt.crypt("Practice-2026", sys.argv[1]) != sys.argv[1])' "$h"; }
 getent group sysadms >/dev/null &&
 id -nG natasha | grep -qw sysadms && [ "$(id -gn natasha)" != sysadms ] &&
@@ -99,6 +103,7 @@ for u in natasha harry sarah; do echo "$u:Practice-2026" | chpasswd; done
 ## `/common/admin`: owned by the group `sysadms`, whose members can read, write and enter it, others nothing; new files in it belong to `sysadms`.
 
 ```check
+# why: /common/admin is not group sysadms, mode 2770 (setgid, nothing for others)
 getent group sysadms >/dev/null && [ "$(stat -c '%G %a' /common/admin 2>/dev/null)" = 'sysadms 2770' ]
 ```
 
@@ -112,6 +117,7 @@ chmod 2770 /common/admin
 ## The user `natasha` runs `logger EX200 in progress` every day at 14:23 (create natasha if she does not exist yet).
 
 ```check
+# why: natasha has no cron job running logger EX200 in progress at 14:23 every day
 crontab -l -u natasha 2>/dev/null | grep -Eq '^[[:space:]]*23[[:space:]]+14[[:space:]]+\*[[:space:]]+\*[[:space:]]+\*[[:space:]]+(/usr/bin/)?logger[[:space:]]+"?EX200 in progress"?[[:space:]]*$'
 ```
 
@@ -123,6 +129,7 @@ echo '23 14 * * * logger EX200 in progress' | crontab -u natasha -
 ## server takes its time from `infra.lab.example` only.
 
 ```check
+# why: chronyd does not use infra.lab.example as its only source
 [ "$(grep -Ec '^[[:space:]]*(server|pool)[[:space:]]' /etc/chrony.conf)" = 1 ] &&
 grep -Eq '^[[:space:]]*server[[:space:]]+infra(\.lab\.example)?[[:space:]]' /etc/chrony.conf &&
 systemctl is-enabled -q chronyd && systemctl is-active -q chronyd
@@ -138,6 +145,7 @@ systemctl restart chronyd
 ## With autofs, `/remote/USER` mounts `infra.lab.example:/exports/home/USER` for any user there (try remoteuser1), read-write.
 
 ```check
+# why: /remote/remoteuser1 does not mount infra's home read-write through autofs
 systemctl is-enabled -q autofs && grep -q "remoteuser1's home" /remote/remoteuser1/WELCOME 2>/dev/null &&
 findmnt -rno OPTIONS /remote/remoteuser1 | grep -q '\brw\b'
 ```
@@ -152,6 +160,7 @@ systemctl restart autofs
 ## Find every file owned by the user `jacques` and copy them into `/root/found` (the folder holds the copies, nothing else).
 
 ```check
+# why: /root/found does not hold copies of exactly jacques's files
 # (every file he owns, by name, and nothing else: useradd made his mail spool too)
 [ -d /root/found ] &&
 [ "$(find /root/found -type f -printf '%f\n' | sort)" = "$(find / -xdev -user jacques -type f -printf '%f\n' 2>/dev/null | sort -u)" ] &&
@@ -166,6 +175,7 @@ find / -xdev -user jacques -type f -exec cp {} /root/found/ \; 2>/dev/null
 ## `/root/ssh-lines` holds the lines of `/etc/services` that contain `ssh`, in their order there.
 
 ```check
+# why: /root/ssh-lines is not the lines of /etc/services containing ssh, in order
 [ -f /root/ssh-lines ] && [ "$(cat /root/ssh-lines)" = "$(grep ssh /etc/services)" ]
 ```
 
@@ -176,6 +186,7 @@ grep ssh /etc/services > /root/ssh-lines
 ## `/root/local.tar.bz2`: a bzip2-compressed tar archive of `/usr/local`.
 
 ```check
+# why: /root/local.tar.bz2 is not a bzip2 tar of /usr/local
 tar -tjf /root/local.tar.bz2 2>/dev/null | grep -Eq '^/?usr/local/bin/?$'
 ```
 
@@ -186,6 +197,7 @@ tar -cjf /root/local.tar.bz2 /usr/local 2>/dev/null
 ## On `/dev/vdc`: the volume group `vgroup` with 16 MiB extents, and in it the logical volume `lvdata` of 40 extents, XFS, mounted at `/mnt/data` at boot.
 
 ```check
+# why: vgroup (16 MiB extents) with lvdata (40 extents, XFS) is not mounted at /mnt/data from fstab
 [ "$(vgs --noheadings --units m -o vg_extent_size vgroup 2>/dev/null | tr -d ' ')" = 16.00m ] &&
 [ "$(lvs --noheadings -o lv_size --units m vgroup/lvdata 2>/dev/null | tr -d ' ')" = 640.00m ] &&
 findmnt -rno SOURCE,FSTYPE /mnt/data | grep -qx '/dev/mapper/vgroup-lvdata xfs'
@@ -205,6 +217,7 @@ mount /mnt/data
 ## 256 MiB more swap, from a partition on `/dev/vdb`, on at boot, beside what server already has.
 
 ```check
+# why: there is no extra 256 MiB swap partition on /dev/vdb in use and in fstab
 for d in $(swapon --show=NAME --noheadings); do
     case "$d" in /dev/vdb[0-9]*) s=$(lsblk -bno SIZE "$d"); [ "$s" -ge 230000000 ] && [ "$s" -le 300000000 ] && exit 0 ;; esac
 done
@@ -222,6 +235,7 @@ swapon -a
 ## Grow `vg_old/lv_old` (mounted at `/mnt/old`) to 400 MiB (380 to 420 is fine), its file system with it, keeping its files.
 
 ```check
+# why: lv_old and its file system are not about 400 MiB, or its files are gone
 s=$(lvs --noheadings --units m --nosuffix -o lv_size vg_old/lv_old 2>/dev/null | tr -d ' ' | cut -d. -f1)
 f=$(df -m --output=size /mnt/old 2>/dev/null | tail -n 1 | tr -d ' ')
 [ -n "$s" ] && [ "$s" -ge 380 ] && [ "$s" -le 420 ] && [ "$f" -ge 330 ] && grep -qx 'keep me' /mnt/old/keep.txt
@@ -234,6 +248,7 @@ lvextend -q -r -L 400M vg_old/lv_old >/dev/null
 ## server uses the tuned profile tuned recommends for it.
 
 ```check
+# why: the active tuned profile is not the recommended one
 r=$(tuned-adm recommend 2>/dev/null)
 [ -n "$r" ] && tuned-adm active 2>/dev/null | grep -q ": $r\$"
 ```
@@ -245,6 +260,7 @@ tuned-adm profile "$(tuned-adm recommend)"
 ## The user `ops` can run any command as root with sudo, without a password.
 
 ```check
+# why: ops can not run commands as root through sudo without a password
 sudo -l -U ops 2>/dev/null | grep -Eq '\(ALL( : ALL)?\) NOPASSWD: ALL$'
 ```
 
@@ -256,6 +272,7 @@ chmod 440 /etc/sudoers.d/ops
 ## Passwords of users created from now on expire after 90 days.
 
 ```check
+# why: PASS_MAX_DAYS in /etc/login.defs is not 90
 grep -Eq '^[[:space:]]*PASS_MAX_DAYS[[:space:]]+90[[:space:]]*$' /etc/login.defs
 ```
 
@@ -266,6 +283,7 @@ sed -i 's/^[[:space:]]*PASS_MAX_DAYS.*/PASS_MAX_DAYS   90/' /etc/login.defs
 ## The journal is kept across reboots.
 
 ```check
+# why: the journal is not persistent (/var/log/journal or Storage=persistent)
 [ -d /var/log/journal ] && [ "$(journalctl --list-boots 2>/dev/null | grep -cE '[0-9a-f]{32}')" -ge 2 ]
 ```
 
@@ -278,6 +296,7 @@ journalctl --flush
 ## server boots into the multi-user target.
 
 ```check
+# why: the default target is not multi-user.target
 [ "$(systemctl get-default)" = multi-user.target ]
 ```
 
@@ -288,6 +307,7 @@ systemctl set-default multi-user.target
 ## `/usr/local/bin/backup-etc DIR` writes a gzip-compressed tar archive of `/etc` to `DIR/etc-YYYYMMDD.tar.gz` (today's date); with no argument it prints `usage: backup-etc DIR` and exits 1.
 
 ```check
+# why: backup-etc does not write DIR/etc-YYYYMMDD.tar.gz, or does not print its usage line and fail without an argument
 f=/usr/local/bin/backup-etc
 t=$(mktemp -d) &&
 $f "$t" >/dev/null 2>&1
